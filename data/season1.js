@@ -58,6 +58,7 @@ SEASONS.S1 = {
   // ----- Trades -----
   // { date: '2026-12-13', details: 'MIN send PlayerA to PHI for PlayerB' }
   trades: [],
+  transactions: [],
 
   // ----- Awards -----
   // { award: 'MVP', winner: 'RobloxName' }

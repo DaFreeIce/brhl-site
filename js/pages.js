@@ -83,21 +83,97 @@ function allTime() {
 const pages = {
   home() {
     const games = byDate();
+
     const results = games.filter(final).reverse().slice(0, 5);
-    const upcoming = games.filter((g) => !final(g)).slice(0, 5);
+    const upcoming = games.filter((g) => !final(g)).slice(0, 6);
     const news = newestNews().slice(0, 5);
 
+    // Next scheduled game
+    const nextGame = upcoming[0];
+
+    const nextGameContent = nextGame
+      ? `
+        <div class="next-game">
+          <div class="next-game-teams">
+            ${tn(nextGame.away)} vs ${tn(nextGame.home)}
+          </div>
+          <p>Date: TBD</p>
+          <p>Time: TBD</p>
+        </div>
+      `
+      : '<small>No upcoming games scheduled.</small>';
+
+    // Biggest news headline
+    const headline = news[0];
+
+    const headlineContent = headline
+      ? `
+        <div class="headline">
+          <h3>${E(headline.title)}</h3>
+          <small>${E(headline.date)}</small>
+          <p>${E(headline.body)}</p>
+        </div>
+      `
+      : '<small>No league headlines yet.</small>';
+
+    // League feed
+    const feed = [...(D.transactions || [])]
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .slice(0, 6);
+
+    const feedContent = list(feed, (x) => `
+      <div class="feed-item">
+        <b>${E(x.type || 'League Activity')}</b>
+        <small>${E(x.date || 'Date TBD')}</small>
+        <p>${E(x.details || '')}</p>
+      </div>
+    `);
+
+    // Six recent transactions
+    const transactions = [...(D.transactions || [])]
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .slice(0, 6);
+
+
     const left =
-      sec('Latest results', gameList(results, 'No results yet.'), 'results', 'All Results') +
-      sec('Schedule', gameList(upcoming, 'No games scheduled.'), 'schedule', 'Full Schedule') +
-      sec('League News and Announcements', newsList(news), 'News', 'All News');
+      sec('League Feed', feedContent) +
+      sec('Latest Results', gameList(results, 'No results yet.'), 'results', 'All Results') +
+      sec(
+        'Upcoming Games',
+        `<div class="upcoming-games-grid">
+          ${upcoming.map(game).join('') || '<small>No upcoming games.</small>'}
+        </div>`,
+        'schedule',
+        'Full Schedule'
+      ) +
+      sec('League News', newsList(news), 'news', 'All News');
 
     const right =
-      sec('Standings', standings(), 'Standings', 'Full Standings') +
-      sec('Points Leaders', skaters(5), 'Leaders', 'All Leaders');
+      sec('Standings', standings(), 'standings', 'Full Standings') +
+      sec('Points Leaders', skaters(5), 'leaders', 'All Leaders') +
+      sec(
+        'League Transactions',
+        list(transactions, (x) =>
+          `<p><b>${E(x.type || 'Transaction')}</b><br>
+          ${E(x.details || '')}<br>
+          <small>${E(x.date || 'Date TBD')}</small></p>`
+        ),
+        'transactions',
+        'All Transactions'
+      );
 
-    return `<div class="home"><div>${left}</div><div>${right}</div></div>`;
+    return `
+      <div class="home">
+        <div class="home-left">
+          ${left}
+        </div>
+        <div class="home-right">
+          ${right}
+        </div>
+      </div>
+    `;
   },
+
 
   results: () =>
     sec('All Results', gameList(byDate().filter(final).reverse(), 'No results yet.')),

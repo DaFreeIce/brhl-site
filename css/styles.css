@@ -226,7 +226,7 @@ nav a.on {
   white-space: nowrap;
 }
 
-#themToggle:hover {
+#themeToggle:hover {
   background: #444;
 }
 
@@ -297,19 +297,62 @@ h2 a {
 /* ---------- 6. Home page columns ---------- */
 
 .home {
-  display: grid;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   align-items: start;
-  gap: 0 120px; /* second number = space between columns */
+  gap: 0 32px;
+  width: 100%;
 }
 
-.home > div {
+.home-left,
+.home-right {
   min-width: 0;
 }
 
+.home-left,
+.home-right > section {
+  margin-bottom: 24px;
+}
+
+.feed-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.feed-item:last-child {
+  border-bottom: 0;
+}
+
+.next-game-teams {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.upcoming-games-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.upcoming-games-grid .g {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px;
+}
 
 /* ---------- Mobile navigation ---------- */
 
 @media (max-width: 650px) {
+  .home {
+    grid-template-columns: 1fr !important;
+  }
+
+  .upcoming-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .top {
     gap: 8px;
   }
@@ -330,6 +373,23 @@ h2 a {
 
   .nav-menu {
     min-width: 170px;
+  }
+
+  .player-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-banner {
+    padding: 20px;
+  }
+
+  .team-banner-logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .team-banner h1 {
+    font-size: 30px;
   }
 }
 
@@ -386,18 +446,11 @@ h2 .crest {
 
 /* ---------- 9. Team Tabs ---------- */
 
-.team-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
 .team-tab {
   font: inherit;
   font-weight: 600;
-  color: #000;
-  background: #fff;
+  color: var(--ink);
+  background: var(--card);
   border: 1px solid var(--line);
   border-bottom: 3px solid var(--line);
   padding: 10px 14px;
@@ -406,4 +459,205 @@ h2 .crest {
 
 .team-tab.on {
   border-bottom-color: var(--red);
+}
+
+/* ---------- Team Pages and Player Profiles ---------- */
+
+/* Main team page */
+.team-page {
+  margin-top: 20px;
+}
+
+/* Team banner */
+.team-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  padding: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--team-color) 65%, #080b11),
+      #10141c 85%
+    );
+  
+  border-bottom: 5px solid var(--team-color);
+}
+
+.team-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  color: white;
+}
+
+.team-banner-logo {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+}
+
+.team-banner-abbr {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  opacity: 0.75;
+}
+
+.team-banner h1 {
+  margin: 3px 0;
+  font: 800 42px 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+.team-banner {
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* Team tabs */
+.team-tabs {
+  margin: 20px 0 28px;
+}
+
+/* Roster heading */
+.team-roster-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.team-roster-heading h2 {
+  margin-top: 0;
+}
+
+.team-roster-heading p {
+  color: var(--mute);
+  margin-top: -5px;
+}
+
+/* Player cards */
+.player-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.player-card {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.player-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+}
+
+.player-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+/* Roblox avatar */
+.player-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--team-color, #354052);
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+  overflow: hidden;
+}
+
+.player-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-card-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.player-card-name h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.player-card-name span {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.player-number {
+  font: 800 30px 'Barlow Condensed', sans-serif;
+  color: var(--mute);
+}
+
+/* Player role and tier */
+.player-card-details {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.player-card-details span {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Player statistics */
+.player-card-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.player-card-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-right: 1px solid var(--line);
+}
+
+.player-card-stats div:last-child {
+  border-right: 0;
+}
+
+.player-card-stats b {
+  font-size: 19px;
+}
+
+.player-card-stats small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
 }
