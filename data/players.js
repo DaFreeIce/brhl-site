@@ -9,7 +9,14 @@ SEASONS.S1.players = [
         role: 'FO',
         tier: 'Starter',
         tierPoints: 1,
-        gp: 0, g: 0, a: 0
+        ovr: 70,
+        gp: 0, 
+        g: 0, 
+        a: 0,
+        ppg: 0,
+        plusMinus: 0,
+        pim: 0,
+        sog: 0
     },
 
     // ----- New York Rangers -----
@@ -22,7 +29,14 @@ SEASONS.S1.players = [
         role: 'FO',
         tier: 'Starter',
         tierPoints: 1,
-        gp: 0, g: 0, a: 0
+        ovr: 70,
+        gp: 0, 
+        g: 0, 
+        a: 0,
+        ppg: 0,
+        plusMinus: 0,
+        pim: 0,
+        sog: 0
     },
 
     // ----- Minnesota Yeti -----
@@ -35,7 +49,16 @@ SEASONS.S1.players = [
         role: 'FO',
         tier: 'Starter',
         tierPoints: 1,
-        gp: 0, sv: 0, sa: 0
+        ovr: 70,
+        gp: 0, 
+        sv: 0, 
+        sa: 0,
+        w: 0,
+        l: 0,
+        otl: 0,
+        ga: 0,
+        minutesPlayed: 0,
+        so: 0
     },
 
     // ----- Florida Panthers -----
@@ -48,6 +71,13 @@ SEASONS.S1.players = [
         role: 'FO',
         tier: 'Starter',
         tierPoints: 1,
-        gp: 0, g: 0, a: 0
+        ovr: 70,
+        gp: 0, 
+        g: 0, 
+        a: 0,
+        ppg: 0,
+        plusMinus: 0,
+        pim: 0,
+        sog: 0
     },
 ];

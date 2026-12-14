@@ -68,7 +68,6 @@ const NAV_GROUPS = [
 // ----- Future page placeholders -----
 
 const upcomingPages = {
-  ratings: 'Ratings',
   'compare-players': 'Compare Players',
   'players-of-the-week': 'BRHL Players of the Week',
   'clutch-moments': 'Clutch Moments',
@@ -126,6 +125,47 @@ function renderNav(current) {
   }).join('');
 }
 
+// ----- Navigation hover behavior -----
+
+// Prevent click-to-open on desktop navigation
+document.addEventListener('click', (e) => {
+  if (!window.matchMedia('(hover: hover) and (min-width: 651px)').matches) return;
+
+  if (e.target.closest('.nav-trigger')) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('mouseover', (e) => {
+  if (window.matchMedia('(hover: hover) and (min-width: 651px)').matches) {
+    const group = e.target.closest('.nav-group');
+
+    document.querySelectorAll('.nav-group[open]').forEach((menu) => {
+      if (menu !== group) menu.removeAttribute('open');
+    });
+
+    if (group) group.setAttribute('open', '');
+  }
+});
+
+document.addEventListener('mouseout', (e) => {
+  if (!window.matchMedia('(hover: hover) and (min-width: 651px)').matches) return;
+
+  const group = e.target.closest('.nav-group');
+
+  if (group && !group.contains(e.relatedTarget)) {
+    group.removeAttribute('open');
+  }
+});
+
+// Player profile navigation
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-player-profile]');
+  if (!link) return;
+
+  selectedPlayerUsername = link.dataset.playerProfile;
+});
+
 // ----- Score ticker -----
 
 function renderTicker() {
@@ -150,11 +190,6 @@ function render() {
   renderNav(page);
   renderTicker();
   $('#view').innerHTML = pages[page]();
-
-  // Close dropdowns after navigating
-  document.querySelectorAll('.nav-group[open]').forEach((menu) => {
-    menu.removeAttribute('open');
-  });
 }
 
 // ----- Theme controls -----
@@ -209,11 +244,60 @@ addEventListener('hashchange', () => {
 });
 
 document.addEventListener('change', (e) => {
-  if (e.target.id !== 'season') return;
+  if (e.target.id === 'season') {
+    season = e.target.value;
+    D = SEASONS[season];
+    render();
+    return;
+  }
 
-  season = e.target.value;
-  D = SEASONS[season];
+  if (e.target.id === 'standings-type') {
+    selectedStandingsType = e.target.value;
+    render();
+  }
 
+  if (e.target.id === 'stats-team') {
+    statsTeamFilter = e.target.value;
+    render();
+  }
+});
+
+// Statistics tab switching
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-stats-type]');
+  if (!button) return;
+
+  statsPlayerType = button.dataset.statsType;
+  render();
+});
+
+// Statistics player search
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'stats-search') return;
+
+  statsSearch = e.target.value;
+
+  const activePage = location.hash.slice(1);
+  if (activePage === 'stats') {
+    $('#view').innerHTML = pages.stats();
+
+    const searchInput = $('#stats-search');
+    if (searchInput) {
+      searchInput.focus();
+      searchInput.setSelectionRange(
+        statsSearch.length,
+        statsSearch.length
+      );
+    }
+  }
+});
+
+// Player ratings tab switching
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-ratings-type]');
+  if (!button) return;
+
+  ratingsPlayerType = button.dataset.ratingsType;
   render();
 });
 

@@ -19,7 +19,15 @@ const list = (items, draw) =>
 const playerRows = (players) =>
   table(
     ['Player', 'Team', 'Position', 'GP'],
-    players.map((p) => [E(p.name), tn(p.team, 'abbr'), E(p.pos), +p.gp || 0]),
+    players.map((p) => [
+      `<a href="#player"
+        data-player-profile="${E(p.robloxUsername || p.name)}">
+        ${E(p.name)}
+      </a>`,
+      tn(p.team, 'abbr'),
+      E(p.pos),
+      +p.gp || 0
+    ])
   );
 
 // Top 10 skaters in one category
@@ -79,6 +87,13 @@ function allTime() {
 }
 
 // ----- Pages -----
+
+let selectedStandingsType = 'regular';
+let statsPlayerType = 'skaters';
+let statsTeamFilter = 'all';
+let statsSearch = '';
+let ratingsPlayerType = 'forwards';
+let selectedPlayerUsername = null;
 
 const pages = {
   home() {
@@ -149,7 +164,7 @@ const pages = {
       sec('League News', newsList(news), 'news', 'All News');
 
     const right =
-      sec('Standings', standings(), 'standings', 'Full Standings') +
+      sec('Standings', standings(true), 'standings', 'Full Standings') +
       sec('Points Leaders', skaters(5), 'leaders', 'All Leaders') +
       sec(
         'League Transactions',
@@ -183,9 +198,95 @@ const pages = {
 
   news: () => sec('All News', newsList(newestNews())),
 
-  standings: () => sec('Standings', standings()),
+  standings() {
+    const regularSeason = selectedStandingsType === 'regular';
 
-  stats: () => sec('Skaters', skaters(100)) + sec('Goalies', goalies()),
+    const selector = `
+      <div class="standings-controls">
+        <label for="standings-type">STANDINGS TYPE</label>
+        <select id="standings-type">
+          <option value="regular" ${regularSeason ? 'selected' : ''}>
+            Regular Season
+          </option>
+          <option value="playoffs" ${!regularSeason ? 'selected' : ''}>
+            Playoffs
+          </option>
+        </select>
+      </div>
+    `;
+
+    const content = regularSeason
+      ? standings()
+      : sec(
+          'Playoff Results',
+          table(
+            ['Round', 'Matchup', 'Result'],
+            D.playoffs.map((x) => [
+              E(x.round),
+              E(x.teams),
+              E(x.result),
+            ])
+          )
+        );
+
+    return selector + content;
+  },
+
+  stats() {
+    const selectedTeam = statsTeamFilter;
+    const selectedType = statsPlayerType;
+
+    const teamOptions = [
+      `<option value="all">All Teams</option>`,
+      ...D.teams.map((t) =>
+        `<option value="${E(t.id)}" ${selectedTeam === t.id ? 'selected' : ''}>
+          ${E(t.name)}
+        </option>`
+      )
+    ].join('');
+
+    const controls = `
+      <div class="stats-controls">
+        <div class="stats-tabs">
+          <button type="button" data-stats-type="skaters"
+            class="${selectedType === 'skaters' ? 'active' : ''}">
+            Skaters
+          </button>
+          <button type="button" data-stats-type="goalies"
+            class="${selectedType === 'goalies' ? 'active' : ''}">
+            Goalies
+          </button>
+        </div>
+
+        <select id="stats-team">
+          ${teamOptions}
+        </select>
+
+        <input id="stats-search" type="search"
+          placeholder="Search players..."
+          value="${E(statsSearch)}">
+      </div>
+    `;
+
+    const players = D.players.filter((p) => {
+      const isGoalie = p.pos === 'G';
+      const correctType = selectedType === 'goalies' ? isGoalie : !isGoalie;
+      const correctTeam = selectedTeam === 'all' || p.team === selectedTeam;
+      const search = statsSearch.toLowerCase();
+
+      const correctSearch =
+        p.name.toLowerCase().includes(search) ||
+        (p.robloxUsername || '').toLowerCase().includes(search);
+
+      return correctType && correctTeam && correctSearch;
+    });
+
+    const content = selectedType === 'goalies'
+      ? statsGoalieTable(players)
+      : statsSkaterTable(players);
+
+    return sec('League Statistics', controls + content);
+  },
 
   teams() {
     const boxes = D.teams.map((t) => {
@@ -235,4 +336,198 @@ const pages = {
   },
 
   search: () => sec('Search results', `<div id="found">${found()}</div>`),
+
+  ratings() {
+    const players = D.players.filter((p) => {
+      const isGoalie = p.pos === 'G';
+
+      return ratingsPlayerType === 'goalies'
+        ? isGoalie
+        : !isGoalie;
+    });
+
+    const rows = [...players]
+      .sort((a, b) => (+b.ovr || 70) - (+a.ovr || 70))
+      .map((p) => [
+        E(p.name),
+        tn(p.team, 'abbr'),
+        E(p.pos),
+        +p.ovr || 70,
+      ]);
+
+    const average = players.length
+      ? (
+          players.reduce((sum, p) => sum + (+p.ovr || 70), 0) /
+          players.length
+        ).toFixed(1)
+      : '0.0';
+
+  // Calculate each team's average OVR
+  const teamRows = D.teams
+    .map((t) => {
+      const players = D.players.filter((p) => p.team === t.id);
+
+      const average = players.length
+        ? players.reduce((sum, p) => sum + (+p.ovr || 70), 0) / players.length
+        : null;
+
+      return {
+        name: t.name,
+        id: t.id,
+        count: players.length,
+        average
+      };
+    })
+    .sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
+    .map((t) => [
+      E(t.name),
+      t.count,
+      t.average === null ? '-' : t.average.toFixed(1)
+    ]);
+
+    return sec('Player Ratings', `
+      <div class="ratings-page">
+
+        <div class="ratings-summary">
+          <div class="ratings-average">
+            <span>LEAGUE AVERAGE</span>
+            <strong>${average}</strong>
+            <small>OVERALL RATING</small>
+          </div>
+        </div>
+
+        <div class="ratings-tabs">
+          <button
+            class="${ratingsPlayerType === 'forwards' ? 'active' : ''}"
+            data-ratings-type="forwards">
+            Forwards
+          </button>
+
+          <button
+            class="${ratingsPlayerType === 'goalies' ? 'active' : ''}"
+            data-ratings-type="goalies">
+            Goalies
+          </button>
+        </div>
+
+        <div class="ratings-table">
+          ${table(['Player', 'Team', 'Position', 'OVR'], rows)}
+        </div>
+
+      </div>
+    `) + sec(
+      'Team Average OVR',
+      table(['Team', 'Players', 'Average OVR'], teamRows)
+    );
+  },
+
+  player() {
+    const p = D.players.find(
+      (x) => (x.robloxUsername || x.name) === selectedPlayerUsername
+    );
+
+    if (!p) {
+      return sec('Player Profile', '<p>Select a player to view their profile.</p>');
+    }
+
+    const t = team(p.team);
+    const isGoalie = p.pos === 'G';
+
+    const avatar = p.robloxUsername
+      ? `/api/roblox-avatar?username=${encodeURIComponent(p.robloxUsername)}`
+      : '';
+
+    const stats = isGoalie
+      ? [
+          ['GP', +p.gp || 0],
+          ['W', +p.w || 0],
+          ['L', +p.l || 0],
+          ['OTL', +p.otl || 0],
+          ['SV', +p.sv || 0],
+          ['SA', +p.sa || 0],
+          ['SO', +p.so || 0]
+        ]
+      : [
+          ['GP', +p.gp || 0],
+          ['G', +p.g || 0],
+          ['A', +p.a || 0],
+          ['PTS', points(p)],
+          ['P/GP', p.gp ? (points(p) / p.gp).toFixed(2) : '-'],
+          ['+/-', +p.plusMinus || 0],
+          ['PIM', +p.pim || 0],
+          ['SOG', +p.sog || 0]
+        ];
+
+    return sec('Player Profile', `
+      <div class="player-profile">
+
+        <div class="player-profile-header"
+          style="--team-color: ${E(t.color || '#267cff')}">
+
+          <div class="player-profile-identity">
+            ${avatar ? `
+              <img class="player-profile-avatar"
+                src="${E(avatar)}"
+                alt="${E(p.name)} Roblox avatar">
+            ` : ''}
+
+            <div class="player-profile-info">
+              <span class="player-profile-team">${E(t.name)}</span>
+              <h2>${E(p.name)}</h2>
+              <p>@${E(p.robloxUsername || 'Unknown')}</p>
+
+              <div class="player-profile-tags">
+                <span>${E(p.pos)}</span>
+                <span>#${E(p.number || 'N/A')}</span>
+                <span>${E(p.tier || 'Unranked')}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-profile-ovr">
+            <span>OVERALL</span>
+            <strong>${+p.ovr || 70}</strong>
+            <small>OVR</small>
+          </div>
+
+        </div>
+
+        <div class="player-profile-details">
+          <div>
+            <span>TEAM</span>
+            <strong>${E(t.abbr)}</strong>
+          </div>
+
+          <div>
+            <span>JERSEY NUMBER</span>
+            <strong>#${E(p.number || 'N/A')}</strong>
+          </div>
+
+          <div>
+            <span>POSITION</span>
+            <strong>${E(p.pos)}</strong>
+          </div>
+
+          <div>
+            <span>PLAYER TIER</span>
+            <strong>${E(p.tier || 'Unranked')}</strong>
+          </div>
+        </div>
+
+        <div class="player-profile-stat-section">
+          <h3>SEASON STATISTICS</h3>
+
+          <div class="player-profile-stats">
+            ${stats.map(([label, value]) => `
+              <div class="player-stat">
+                <span>${E(label)}</span>
+                <strong>${E(value)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+      </div>
+    `);
+  },
 };

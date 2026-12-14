@@ -38,7 +38,13 @@ SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot]) => ({
     away: teamId(away),
     hs,
     as,
-    status: hs === undefined ? 'Scheduled' : ot ? 'Final OT' : 'Final',
+    status: hs === undefined
+        ? 'Scheduled'
+        : ot === 'SO'
+            ? 'Final SO'
+            : ot === 'OT'
+                ? 'Final OT'
+                : 'Final',
 }));
 
 // Draft picks: pick number: ['team', 'player', 'position']
