@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BRHL Official League Site</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+<header>
+  <div class="w top">
+    <div class="logo" id="logo">BRHL</div>
+
+    <nav id="nav"></nav>
+
+    <div id="tools">
+      <input
+        id="q"
+        type="search"
+        aria-label="Search players and teams"
+        placeholder="Search players or teams"
+      >
+
+      <select id="season" aria-label="Season"></select>
+
+      <button id="themeToggle" type="button" aria-label="Switch to dark mode">
+        ☾ Dark
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="ticker"></div>
+
+<main class="w">
+  <div id="view"></div>
+</main>
+
+<footer class="w">
+  <p><small>BRHL is a fan-run Roblox league playing RHL.</small></p>
+</footer>
+
+<script src="data/league.js"></script>
+<script src="data/season1.js"></script>
+<script src="data/schedule.js"></script>
+<script src="data/players.js"></script>
+
+<script src="js/helpers.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
+<script src="js/schedule-draft.js"></script>
+<script src="js/teams.js"></script>

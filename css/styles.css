@@ -1,0 +1,663 @@
+/* ============================================
+   BRHL styles
+   1. Colors          5. Sections and headings
+   2. Page basics     6. Home page columns
+   3. Header          7. Tables
+   4. Score bar       8. Logos
+   ============================================ */
+
+/* ---------- 1. Colors ---------- */
+
+:root {
+  color-scheme: light;
+
+  --bg: #fff;       /* page background */
+  --card: #fff;     /* box background */
+  --ink: #000;      /* main text */
+  --mute: #595959;  /* small grey text */
+  --line: #dcdcdc;  /* borders */
+  --bar: #000;      /* header background */
+  --red: #c8102e;   /* accent */
+  --blue: #1757c2;  /* links */
+}
+
+/* ---------- Dark Theme ---------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #10141c;
+  --card: #1a2230;
+  --ink: #f1f3f5;
+  --mute: #a5afbd;
+  --line: #354052;
+  --bar: #080b11;
+  --red: #e32645;
+  --blue: #75aaff;
+}
+
+/* ---------- 2. Page basics ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 Barlow, system-ui, sans-serif;
+}
+
+/* Centered page area */
+.w {
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 16px;
+}
+
+small {
+  color: var(--mute);
+}
+
+/* ---------- 3. Header ---------- */
+
+header {
+  background: var(--bar);
+  color: #fff;
+  border-bottom: 4px solid var(--red);
+}
+
+/* Keeps the header against the left edge */
+header .w {
+  max-width: none;
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  font: 800 34px 'Barlow Condensed', sans-serif;
+  padding: 8px 0;
+}
+
+/* Tabs */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+nav a {
+  color: #fff;
+  font: 600 18px 'Barlow Condensed', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 14px 12px;
+  margin-bottom: -4px;
+  border-bottom: 3px solid transparent;
+}
+
+nav a.on {
+  border-color: var(--red);
+}
+
+/* ---------- Navigation dropdowns ---------- */
+
+.nav-group {
+  position: relative;
+  align-self: stretch;
+}
+
+.nav-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  color: #fff;
+  font: 600 18px 'Barlow Condensed', sans-serif;
+  padding: 14px 12px;
+  margin-bottom: -4px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.nav-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.nav-trigger.on {
+  border-color: var(--red);
+}
+
+.nav-trigger:hover {
+  background: #ffffff12;
+}
+
+.arrow {
+  font-size: 12px;
+}
+
+.nav-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 190px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--bar);
+  border-top: 3px solid var(--red);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 6px 15px #005;
+  z-index: 100;
+}
+
+.nav-group[open] .nav-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-menu a {
+  display: block;
+  padding: 10px 14px;
+  margin: 0;
+  border: 0;
+  color: #fff;
+  font: 600 15px Barlow, sans-serif;
+}
+
+.nav-menu a:hover,
+.nav-menu a.on {
+  background: #ffffff18;
+  border: 0;
+  color: #fff;
+}
+
+/* Search box and season dropdown */
+#tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  padding: 6px 0;
+}
+
+#q,
+#season {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+#q {
+  width: 210px;
+  max-width: 60vw;
+  background: #fff;
+  color: #000;
+}
+
+#season {
+  background: #000;
+  color: #fff;
+}
+
+/* ---------- Theme button ---------- */
+
+#themeToggle {
+  font: 600 14px Barlow, sans-serif;
+  padding: 8px 12px;
+  border: 1px solid #777;
+  border-radius: 5px;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#themeToggle:hover {
+  background: #444;
+}
+
+/* ---------- 4. Score bar ---------- */
+
+#ticker {
+  display: flex;
+  overflow-x: auto;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+/* One game card */
+.g {
+  min-width: 170px;
+  padding: 8px 14px;
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+
+/* One team's line in a game card */
+.r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.r b {
+  font-size: 17px;
+}
+
+/* ---------- 5. Sections and headings ---------- */
+
+h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 24px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--ink);
+  font: 800 28px 'Barlow Condensed', sans-serif;
+}
+
+h2 a {
+  font: 600 15px Barlow, sans-serif;
+  color: var(--blue);
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+/* Side-by-side boxes (Teams, Leaders, Schedule) */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+/* ---------- 6. Home page columns ---------- */
+
+.home {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: start;
+  gap: 0 32px;
+  width: 100%;
+}
+
+.home-left,
+.home-right {
+  min-width: 0;
+}
+
+.home-left,
+.home-right > section {
+  margin-bottom: 24px;
+}
+
+.feed-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.feed-item:last-child {
+  border-bottom: 0;
+}
+
+.next-game-teams {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.upcoming-games-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.upcoming-games-grid .g {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px;
+}
+
+/* ---------- Mobile navigation ---------- */
+
+@media (max-width: 650px) {
+  .home {
+    grid-template-columns: 1fr !important;
+  }
+
+  .upcoming-games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .top {
+    gap: 8px;
+  }
+
+  nav {
+    width: 100%;
+    order: 3;
+  }
+
+  #tools {
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  #q {
+    width: 145px;
+  }
+
+  .nav-menu {
+    min-width: 170px;
+  }
+
+  .player-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-banner {
+    padding: 20px;
+  }
+
+  .team-banner-logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .team-banner h1 {
+    font-size: 30px;
+  }
+}
+
+
+/* ---------- 7. Tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 7px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+/* ---------- 8. Logos ---------- */
+
+.crest {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Bigger logos in section titles */
+h2 .crest {
+  width: 52px;
+  height: 52px;
+}
+
+/* Colored dot when a team has no logo */
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* ---------- 9. Team Tabs ---------- */
+
+.team-tab {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--line);
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.team-tab.on {
+  border-bottom-color: var(--red);
+}
+
+/* ---------- Team Pages and Player Profiles ---------- */
+
+/* Main team page */
+.team-page {
+  margin-top: 20px;
+}
+
+/* Team banner */
+.team-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  padding: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--team-color) 65%, #080b11),
+      #10141c 85%
+    );
+  
+  border-bottom: 5px solid var(--team-color);
+}
+
+.team-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  color: white;
+}
+
+.team-banner-logo {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+}
+
+.team-banner-abbr {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  opacity: 0.75;
+}
+
+.team-banner h1 {
+  margin: 3px 0;
+  font: 800 42px 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+
+.team-banner {
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* Team tabs */
+.team-tabs {
+  margin: 20px 0 28px;
+}
+
+/* Roster heading */
+.team-roster-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.team-roster-heading h2 {
+  margin-top: 0;
+}
+
+.team-roster-heading p {
+  color: var(--mute);
+  margin-top: -5px;
+}
+
+/* Player cards */
+.player-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.player-card {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.player-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+}
+
+.player-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+/* Roblox avatar */
+.player-avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--team-color, #354052);
+  color: white;
+  font-size: 24px;
+  font-weight: 800;
+  overflow: hidden;
+}
+
+.player-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-card-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.player-card-name h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.player-card-name span {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.player-number {
+  font: 800 30px 'Barlow Condensed', sans-serif;
+  color: var(--mute);
+}
+
+/* Player role and tier */
+.player-card-details {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+
+.player-card-details span {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Player statistics */
+.player-card-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.player-card-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-right: 1px solid var(--line);
+}
+
+.player-card-stats div:last-child {
+  border-right: 0;
+}
+
+.player-card-stats b {
+  font-size: 19px;
+}
+
+.player-card-stats small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
