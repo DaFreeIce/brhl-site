@@ -21,6 +21,21 @@
   --blue: #1757c2;  /* links */
 }
 
+/* ---------- Dark Theme ---------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #10141c;
+  --card: #1a2230;
+  --ink: #f1f3f5;
+  --mute: #a5afbd;
+  --line: #354052;
+  --bar: #080b11;
+  --red: #e32645;
+  --blue: #75aaff;
+}
+
 /* ---------- 2. Page basics ---------- */
 
 * {
@@ -97,6 +112,79 @@ nav a.on {
   border-color: var(--red);
 }
 
+/* ---------- Navigation dropdowns ---------- */
+
+.nav-group {
+  position: relative;
+  align-self: stretch;
+}
+
+.nav-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  color: #fff;
+  font: 600 18px 'Barlow Condensed', sans-serif;
+  padding: 14px 12px;
+  margin-bottom: -4px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.nav-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.nav-trigger.on {
+  border-color: var(--red);
+}
+
+.nav-trigger:hover {
+  background: #ffffff12;
+}
+
+.arrow {
+  font-size: 12px;
+}
+
+.nav-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 190px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--bar);
+  border-top: 3px solid var(--red);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 6px 15px #005;
+  z-index: 100;
+}
+
+.nav-group[open] .nav-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-menu a {
+  display: block;
+  padding: 10px 14px;
+  margin: 0;
+  border: 0;
+  color: #fff;
+  font: 600 15px Barlow, sans-serif;
+}
+
+.nav-menu a:hover,
+.nav-menu a.on {
+  background: #ffffff18;
+  border: 0;
+  color: #fff;
+}
+
 /* Search box and season dropdown */
 #tools {
   display: flex;
@@ -123,6 +211,23 @@ nav a.on {
 #season {
   background: #000;
   color: #fff;
+}
+
+/* ---------- Theme button ---------- */
+
+#themeToggle {
+  font: 600 14px Barlow, sans-serif;
+  padding: 8px 12px;
+  border: 1px solid #777;
+  border-radius: 5px;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#themToggle:hover {
+  background: #444;
 }
 
 /* ---------- 4. Score bar ---------- */
@@ -201,21 +306,33 @@ h2 a {
   min-width: 0;
 }
 
-/* Wide screens: two columns */
-@media (min-width: 800px) {
-  .home {
-    grid-template-columns: 3fr 2fr;
+
+/* ---------- Mobile navigation ---------- */
+
+@media (max-width: 650px) {
+  .top {
+    gap: 8px;
   }
 
-  .home > div:last-child {
-    font-size: 14px;
+  nav {
+    width: 100%;
+    order: 3;
   }
 
-  .home > div:last-child th,
-  .home > div:last-child td {
-    padding: 6px 4px;
+  #tools {
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  #q {
+    width: 145px;
+  }
+
+  .nav-menu {
+    min-width: 170px;
   }
 }
+
 
 /* ---------- 7. Tables ---------- */
 

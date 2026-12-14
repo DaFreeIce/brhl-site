@@ -8,6 +8,4 @@ pages.draft = () =>
     sec(season + ' Draft', table(['Round', 'Pick', 'Team', 'Player', 'Position'],
         (D.draft || []).map((p) => [p.round, p.pick, E(p.team), E(p.player), E(p.position)])));
 
-NAV.splice(1, 0, 'schedule');
-NAV.splice(NAV.indexOf('trades'), 0, 'draft');
 render();
