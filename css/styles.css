@@ -1,0 +1,292 @@
+/* ============================================
+   BRHL styles
+   1. Colors          5. Sections and headings
+   2. Page basics     6. Home page columns
+   3. Header          7. Tables
+   4. Score bar       8. Logos
+   ============================================ */
+
+/* ---------- 1. Colors ---------- */
+
+:root {
+  color-scheme: light;
+
+  --bg: #fff;       /* page background */
+  --card: #fff;     /* box background */
+  --ink: #000;      /* main text */
+  --mute: #595959;  /* small grey text */
+  --line: #dcdcdc;  /* borders */
+  --bar: #000;      /* header background */
+  --red: #c8102e;   /* accent */
+  --blue: #1757c2;  /* links */
+}
+
+/* ---------- 2. Page basics ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 Barlow, system-ui, sans-serif;
+}
+
+/* Centered page area */
+.w {
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 16px;
+}
+
+small {
+  color: var(--mute);
+}
+
+/* ---------- 3. Header ---------- */
+
+header {
+  background: var(--bar);
+  color: #fff;
+  border-bottom: 4px solid var(--red);
+}
+
+/* Keeps the header against the left edge */
+header .w {
+  max-width: none;
+  margin: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  font: 800 34px 'Barlow Condensed', sans-serif;
+  padding: 8px 0;
+}
+
+/* Tabs */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+nav a {
+  color: #fff;
+  font: 600 18px 'Barlow Condensed', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 14px 12px;
+  margin-bottom: -4px;
+  border-bottom: 3px solid transparent;
+}
+
+nav a.on {
+  border-color: var(--red);
+}
+
+/* Search box and season dropdown */
+#tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  padding: 6px 0;
+}
+
+#q,
+#season {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+#q {
+  width: 210px;
+  max-width: 60vw;
+  background: #fff;
+  color: #000;
+}
+
+#season {
+  background: #000;
+  color: #fff;
+}
+
+/* ---------- 4. Score bar ---------- */
+
+#ticker {
+  display: flex;
+  overflow-x: auto;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+/* One game card */
+.g {
+  min-width: 170px;
+  padding: 8px 14px;
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+
+/* One team's line in a game card */
+.r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.r b {
+  font-size: 17px;
+}
+
+/* ---------- 5. Sections and headings ---------- */
+
+h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 24px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 3px solid var(--ink);
+  font: 800 28px 'Barlow Condensed', sans-serif;
+}
+
+h2 a {
+  font: 600 15px Barlow, sans-serif;
+  color: var(--blue);
+}
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+/* Side-by-side boxes (Teams, Leaders, Schedule) */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+/* ---------- 6. Home page columns ---------- */
+
+.home {
+  display: grid;
+  align-items: start;
+  gap: 0 120px; /* second number = space between columns */
+}
+
+.home > div {
+  min-width: 0;
+}
+
+/* Wide screens: two columns */
+@media (min-width: 800px) {
+  .home {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .home > div:last-child {
+    font-size: 14px;
+  }
+
+  .home > div:last-child th,
+  .home > div:last-child td {
+    padding: 6px 4px;
+  }
+}
+
+/* ---------- 7. Tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 7px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+/* ---------- 8. Logos ---------- */
+
+.crest {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+/* Bigger logos in section titles */
+h2 .crest {
+  width: 52px;
+  height: 52px;
+}
+
+/* Colored dot when a team has no logo */
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+/* ---------- 9. Team Tabs ---------- */
+
+.team-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.team-tab {
+  font: inherit;
+  font-weight: 600;
+  color: #000;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--line);
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.team-tab.on {
+  border-bottom-color: var(--red);
+}
