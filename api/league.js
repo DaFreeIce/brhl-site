@@ -4,9 +4,7 @@ const vm = require('vm');
 
 module.exports = (req, res) => {
     try {
-        const context = vm.createContext({
-            console
-        });
+        const context = vm.createContext({ console });
 
         const files = [
             'league.js',
@@ -22,18 +20,20 @@ module.exports = (req, res) => {
                 file
             );
 
-            const wrappedCode = `(function() {
-            ${code}
-            }).call(globalThis);`;
+            const code = fs.readFileSync(filePath, 'utf8');
 
-            vm.runInContext(wrappedCode, context, {
+            vm.runInContext(code, context, {
                 filename: file,
                 timeout: 5000
             });
         }
 
         const season = req.query.season || 'S1';
-        const data = context.SEASONS[season];
+
+        const data = vm.runInContext(
+            `SEASONS[${JSON.stringify(season)}]`,
+            context
+        );
 
         if (!data) {
             return res.status(404).json({
