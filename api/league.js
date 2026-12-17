@@ -26,7 +26,7 @@ module.exports = (req, res) => {
             ${code}
             }).call(globalThis);`;
 
-            vm.runInContext(wrappedCode, context, { {
+            vm.runInContext(wrappedCode, context, {
                 filename: file,
                 timeout: 5000
             });
