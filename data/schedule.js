@@ -1,5 +1,7 @@
 // Each row: [game number, home, away]
-// After a game, add home score, away score, and 'OT' if needed: [1, 'PHI', 'CHI', 4, 3, 'OT'],
+// After a game, add home score, away score, and 'OT' or 'SO' if needed:
+// [1, 'PHI', 'CHI', 4, 3, 'OT']
+
 const SCHEDULE_S1 = [
     [1,'PHI','CHI'], [1,'NYR','ATS'], [1,'MIN','FLA'],
     [2,'PHI','ATS'], [2,'CHI','FLA'], [2,'NYR','MIN'],
@@ -15,25 +17,53 @@ const SCHEDULE_S1 = [
     [12,'MIN','PHI'], [12,'FLA','NYR'], [12,'ATS','CHI'],
 ];
 
+// Calendar dates for each game day (YYYY-MM-DD).
+// Leave dates as null until they are announced.
+const GAME_DATES = {
+    1: '2026-12-22',
+    2: '2026-12-23',
+    3: '2026-12-26',
+    4: null,
+    5: null,
+    6: null,
+    7: null,
+    8: null,
+    9: null,
+    10: null,
+    11: null,
+    12: null,
+};
+
 const TEAM_NAMES = {
-    PHI: 'Philadelphia Flyers', 
-    NYR: 'New York Rangers', 
+    PHI: 'Philadelphia Flyers',
+    NYR: 'New York Rangers',
     MIN: 'Minnesota Yeti',
-    FLA: 'Florida Panthers', 
-    ATS: 'Alberta Storm', 
+    FLA: 'Florida Panthers',
+    ATS: 'Alberta Storm',
     CHI: 'Chicago Blackhawks',
 };
 
-// Finds each team by name, and adds any that season1.js doesn't have
+// Finds each team by name, and adds any that season1.js doesn't have.
 const teamId = (code) => {
     const teams = SEASONS.S1.teams;
     let t = teams.find((x) => x.name === TEAM_NAMES[code]);
-    if (!t) teams.push((t = { id: code.toLowerCase(), name: TEAM_NAMES[code], abbr: code, color: '#888888' }));
+
+    if (!t) {
+        teams.push((t = {
+            id: code.toLowerCase(),
+            name: TEAM_NAMES[code],
+            abbr: code,
+            color: '#888888'
+        }));
+    }
+
     return t.id;
 };
 
 SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot]) => ({
-    date: 'Game ' + String(n).padStart(2, '0'),
+    gameNumber: n,
+    gameDay: 'Game ' + String(n).padStart(2, '0'),
+    date: GAME_DATES[n],
     home: teamId(home),
     away: teamId(away),
     hs,
@@ -54,5 +84,12 @@ const PICKS = {
 
 SEASONS.S1.draft = Array.from({ length: 30 }, (_, i) => {
     const [team = '', player = '', position = ''] = PICKS[i + 1] || [];
-    return { round: Math.floor(i / 6) + 1, pick: i + 1, team, player, position };
+
+    return {
+        round: Math.floor(i / 6) + 1,
+        pick: i + 1,
+        team,
+        player,
+        position
+    };
 });
