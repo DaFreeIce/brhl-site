@@ -4,7 +4,9 @@ const vm = require('vm');
 
 module.exports = (req, res) => {
     try {
-        const context = vm.createContext({});
+        const context = vm.createContext({
+            console
+        });
 
         const files = [
             'league.js',
@@ -20,9 +22,11 @@ module.exports = (req, res) => {
                 file
             );
 
-            const code = fs.readFileSync(filePath, 'utf8');
+            const wrappedCode = `(function() {
+            ${code}
+            }).call(globalThis);`;
 
-            vm.runInContext(code, context, {
+            vm.runInContext(wrappedCode, context, { {
                 filename: file,
                 timeout: 5000
             });
