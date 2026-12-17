@@ -29,11 +29,7 @@ module.exports = (req, res) => {
         }
 
         const season = req.query.season || 'S1';
-
-        const data = vm.runInContext(
-            `SEASONS[${JSON.stringify(season)}]`,
-            context
-        );
+        const data = context.SEASONS[season];
 
         if (!data) {
             return res.status(404).json({
@@ -60,7 +56,8 @@ module.exports = (req, res) => {
         console.error(error);
 
         return res.status(500).json({
-            error: 'Could not load league data'
+            error: 'Could not load league data',
+            details: error.message
         });
     }
 };
