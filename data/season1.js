@@ -70,7 +70,8 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'rocky , 26271sil',
+      name: 'rocky',
+      robloxUsername: '26271sil',
       team: null,
       pos: 'F',
       positions: ['F'],
@@ -78,7 +79,8 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'ilikeroblox ilikeroblox9751246',
+      name: 'ilikeroblox',
+      robloxUsername: 'ilikeroblox9751246',
       team: null,
       pos: 'G',
       positions: ['G'],
