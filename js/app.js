@@ -90,7 +90,10 @@ function renderNav(current) {
     const active = group.items.some((item) => item.page === current);
 
     const links = group.items.map((item) => {
-      const selected = item.page === current ? 'on' : '';
+      const selected = item.page === current &&
+      (item.page !== 'teams' || item.team === window.selectedTeam)
+        ? 'on'
+        : '';
       const teamAttribute = item.team
         ? ` data-team="${E(item.team)}"`
         : '';
@@ -158,12 +161,66 @@ document.addEventListener('mouseout', (e) => {
   }
 });
 
+// Team navigation selection
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('.nav-menu a[data-team]');
+  if (!link) return;
+
+  selectedTeam = link.dataset.team;
+  selectedTeamTab = 'overview';
+
+  // If already on the Teams page, refresh manually
+  if (location.hash === '#teams') {
+    e.preventDefault();
+    render();
+  }
+});
+
 // Player profile navigation
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-player-profile]');
   if (!link) return;
 
   selectedPlayerUsername = link.dataset.playerProfile;
+});
+
+// Schedule navigation
+document.addEventListener('click', (e) => {
+  const scheduleViewButton = e.target.closest('[data-schedule-view]');
+
+  if (scheduleViewButton) {
+    scheduleView = scheduleViewButton.dataset.scheduleView;
+    render();
+    return;
+  }
+
+  const scheduleDayButton = e.target.closest('[data-schedule-day]');
+
+  if (scheduleDayButton && !scheduleDayButton.disabled) {
+    scheduleGameDay = Number(scheduleDayButton.dataset.scheduleDay);
+    render();
+  }
+
+
+  const calendarMonthButton = e.target.closest('[data-calendar-month]');
+
+  if (calendarMonthButton) {
+    scheduleCalendarMonth.setMonth(
+      scheduleCalendarMonth.getMonth() +
+      Number(calendarMonthButton.dataset.calendarMonth)
+    );
+
+    render();
+    return;
+  }
+
+  const calendarDateButton = e.target.closest('[data-calendar-date]');
+
+  if (calendarDateButton) {
+    scheduleSelectedDate = calendarDateButton.dataset.calendarDate;
+    render();
+  }
+
 });
 
 // ----- Score ticker -----
@@ -260,10 +317,99 @@ document.addEventListener('change', (e) => {
     statsTeamFilter = e.target.value;
     render();
   }
+
+  if (e.target.id === 'schedule-team-filter') {
+    scheduleTeamFilter = e.target.value;
+    render();
+  }
+
+
+  if (e.target.id === 'compare-player-1') {
+    comparePlayer1 = e.target.value;
+    render();
+    return;
+  }
+
+  if (e.target.id === 'compare-player-2') {
+    comparePlayer2 = e.target.value;
+    render();
+    return;
+  }
+
+  if (e.target.id === 'compare-season') {
+    compareSeason = e.target.value;
+    comparePlayer1 = '';
+    comparePlayer2 = '';
+    render();
+    return;
+  }
+
+  if (e.target.id === 'compare-stats') {
+    compareStats = e.target.value;
+    render();
+    return;
+  }
+
+  if (e.target.id === 'compare-games') {
+    compareGames = e.target.value;
+    render();
+    return;
+  }
+
+  // Playoff winner selection
+  if (e.target.matches('[data-playoff-winner]')) {
+    const round = e.target.dataset.round;
+    const matchId = e.target.dataset.match;
+    const winnerId = e.target.value || null;
+
+    const bracket = D.playoffBracket;
+
+    if (round === 'playin') {
+      const match = bracket.playIn.find((x) => x.id === matchId);
+      if (!match) return;
+
+      match.winner = winnerId;
+
+      // Clear semifinal and championship results
+      bracket.semifinals.forEach((x) => {
+        x.winner = null;
+      });
+
+      bracket.final.team1 = null;
+      bracket.final.team2 = null;
+      bracket.final.winner = null;
+    }
+
+    if (round === 'semifinal') {
+      const match = bracket.semifinals.find((x) => x.id === matchId);
+      if (!match) return;
+
+      match.winner = winnerId;
+
+      bracket.final.team1 = bracket.semifinals[0].winner;
+      bracket.final.team2 = bracket.semifinals[1].winner;
+      bracket.final.winner = null;
+    }
+
+    if (round === 'final') {
+      bracket.final.winner = winnerId;
+    }
+
+    render();
+    return;
+  }
 });
 
 // Statistics tab switching
 document.addEventListener('click', (e) => {
+  const seasonButton = e.target.closest('[data-stats-season]');
+
+  if (seasonButton) {
+    selectedStatsSeason = seasonButton.dataset.statsSeason;
+    render();
+    return;
+  }
+
   const button = e.target.closest('[data-stats-type]');
   if (!button) return;
 

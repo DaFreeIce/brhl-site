@@ -37,6 +37,20 @@ SEASONS.S1 = {
       color: '#c8102e',
       logo: 'images/panthers.png',
     },
+    {
+      id: 'ats',
+      name: 'Alberta Storm',
+      abbr: 'ATS',
+      color: '#1b75bb',
+      logo: 'images/alberta.png',
+    },
+    {
+      id: 'chi',
+      name: 'Chicago Blackhawks',
+      abbr: 'CHI',
+      color: '#cf0a2c',
+      logo: 'images/chicago.png',
+    },
   ],
 
   // ----- Games -----
@@ -45,7 +59,194 @@ SEASONS.S1 = {
 
   // ----- Players -----
   // { name: 'RobloxName', team: 'min', pos: 'F', gp: 0, g: 0, a: 0 }
-  players: [],
+  players: [
+    {
+      name: 'loganstewara',
+      robloxUsername: 'loganstewara',
+      team: null,
+      pos: 'G',
+      positions: ['G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'rocky , 26271sil',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'ilikeroblox ilikeroblox9751246',
+      team: null,
+      pos: 'G',
+      positions: ['G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'jusuksoo (Schaefer)',
+      robloxUsername: 'jusuksoo',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'RuttyCrew',
+      robloxUsername: 'RuttyCrew',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'DC_Pattycake1092',
+      robloxUsername: 'LFC_Pattycake1092',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Imthe6yourthe96969',
+      robloxUsername: 'easytoknow8',
+      team: null,
+      pos: 'D',
+      positions: ['D', 'G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'maxieshack',
+      robloxUsername: 'maxieshack',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Icyy/jxstkay1z',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'felyxthegoat',
+      robloxUsername: 'felyxthegoat',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Dark',
+      robloxUsername: 'HeIlodarkness791',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D', 'G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'kalmarobot',
+      robloxUsername: 'kalmarobot',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'TrojanVirus',
+      robloxUsername: 'LVPhantom16',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Subaru',
+      robloxUsername: 'ferrara2019',
+      team: null,
+      pos: 'D',
+      positions: ['D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Ember',
+      robloxUsername: 'Emberfox1203',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'quik',
+      robloxUsername: 'displaytfue',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Log4j',
+      robloxUsername: 'Gotti_OTG',
+      team: null,
+      pos: 'F',
+      positions: ['F'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'snowy',
+      robloxUsername: 'fartpoopy5315',
+      team: null,
+      pos: 'D',
+      positions: ['D', 'G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'JustinJefferson',
+      robloxUsername: 'Officer_JayJeansAlt5',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D', 'G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'ice',
+      robloxUsername: 'calraleighfan29',
+      team: null,
+      pos: 'G',
+      positions: ['G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'NoBlEMaN2020',
+      robloxUsername: 'NoBlEMaN2020',
+      team: null,
+      pos: 'F',
+      positions: ['F', 'D', 'G'],
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    }
+  ],
 
   // ----- News -----
   // { date: '2026-12-13', title: 'Headline', body: 'Story' }
@@ -54,11 +255,110 @@ SEASONS.S1 = {
   // ----- Playoffs -----
   // { round: 'Final', teams: 'MIN vs PHI', result: 'MIN wins 4-2' }
   playoffs: [],
+  playoffGames: [],
+
+  // Playoff bracket
+  playoffBracket: {
+    playIn: [
+      { id: 'playin-1', higherSeed: 3, lowerSeed: 6, winner: null },
+      { id: 'playin-2', higherSeed: 4, lowerSeed: 5, winner: null },
+    ],
+    semifinals: [
+      { id: 'semifinal-1', topSeed: 1, opponent: null, winner: null },
+      { id: 'semifinal-2', topSeed: 2, opponent: null, winner: null },
+    ],
+    final: {
+      team1: null,
+      team2: null,
+      winner: null,
+    },
+  },
 
   // ----- Trades -----
   // { date: '2026-12-13', details: 'MIN send PlayerA to PHI for PlayerB' }
   trades: [],
-  transactions: [],
+  transactions: [
+    {
+      date: '2026-12-12',
+      type: 'Owner Signing',
+      playerUsername: 'ProbablyNotLX',
+      playerName: 'Jon (@ProbablyNotLX)',
+      details: 'Jon becomes the owner of the Philadelphia Flyers.',
+      fromTeam: null,
+      toTeam: 'phi',
+      season: 'S1'
+    },
+    {
+      date: '2026-12-12',
+      type: 'Owner Signing',
+      playerUsername: 'Zlawse',
+      playerName: 'Optimus (@Zlawse)',
+      details: 'Optimus becomes the owner of the New York Rangers.',
+      fromTeam: null,
+      toTeam: 'nyr',
+      season: 'S1'
+    },
+    {
+      date: '2026-12-12',
+      type: 'Owner Signing',
+      playerUsername: 'ever3sstt',
+      playerName: 'ever3sstt (@ever3sstt)',
+      details: 'ever3sstt becomes the owner of the Minnesota Yeti.',
+      fromTeam: null,
+      toTeam: 'min',
+      season: 'S1'
+    },
+    {
+      date: '2026-12-13',
+      type: 'Owner Signing',
+      playerUsername: 'Eeuhehuaiisjsj',
+      playerName: 'Rougeity (@Eeuhehuaiisjsj)',
+      details: 'Rougeity becomes the owner of the Florida Panthers.',
+      fromTeam: null,
+      toTeam: 'fla',
+      season: 'S1'
+    },
+    {
+      date: '2026-12-12',
+      type: 'League Executive Signing',
+      playerUsername: 'ProbablyNotLX',
+      playerName: 'Jon (@ProbablyNotLX)',
+      details: 'Jon joins the BRHL league executive team.',
+      fromTeam: null,
+      toTeam: null,
+      season: 'S1'
+    },
+    {
+      date: '2026-12-12',
+      type: 'League Executive Signing',
+      playerUsername: 'ferrara2019',
+      playerName: 'Subaru (@ferrara2019)',
+      details: 'Subaru joins the BRHL league executive team.',
+      fromTeam: null,
+      toTeam: null,
+      season: 'S1'
+    },
+    {
+      date: '2026-12-15',
+      type: 'Owner Signing',
+      playerUsername: 'loganstewara',
+      playerName: 'Logan2Tecky (@loganstewara)',
+      details: 'Logan2Tecky becomes the owner of the Alberta Storm.',
+      fromTeam: null,
+      toTeam: 'ats',
+      season: 'S1'
+    },
+    {
+      date: '2026-12-15',
+      type: 'Owner Signing',
+      playerUsername: 'thekingoffire133211',
+      playerName: 'Oliver (@thekingoffire133211)',
+      details: 'Oliver becomes the owner of the Chicago Blackhawks.',
+      fromTeam: null,
+      toTeam: 'chi',
+      season: 'S1'
+    },
+  ],
 
   // ----- Awards -----
   // { award: 'MVP', winner: 'RobloxName' }
