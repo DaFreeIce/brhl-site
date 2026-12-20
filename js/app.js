@@ -129,7 +129,9 @@ function renderNav(current) {
         </div>
       </div>
     `;
-  }).join('');
+    }).join('') + `
+    <a href="account.html">Account</a>
+  `;
 }
 
 const nav = () => $('#nav');

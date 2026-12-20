@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BRHL Account</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .account-page {
+      max-width: 650px;
+      margin: 55px auto;
+    }
+
+    .account-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .account-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 15px auto;
+      display: none;
+    }
+
+    .account-button {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 22px;
+      background: var(--blue);
+      color: white;
+      border: 0;
+      border-radius: 7px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .account-status {
+      color: var(--mute);
+      margin-top: 12px;
+    }
+
+    .account-message {
+      margin-top: 15px;
+      color: var(--red);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="w top">
+      <a href="index.html" class="logo">BRHL</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="account.html">Account</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="w account-page">
+    <div class="account-card">
+      <h1>BRHL Account</h1>
+      <p class="account-status" id="status">
+        Checking your account...
+      </p>
+
+      <img
+        class="account-avatar"
+        id="avatar"
+        alt="Roblox profile avatar"
+      >
+
+      <h2 id="username"></h2>
+      <p id="displayName"></p>
+
+      <button
+        class="account-button"
+        id="connectButton"
+        type="button"
+        onclick="location.href='/api/auth/roblox'"
+        hidden
+      >
+        Connect with Roblox
+      </button>
+
+      <p class="account-message" id="message"></p>
+
+      <p style="margin-top:25px">
+        <a href="index.html">Return to the BRHL website</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const statusText = document.getElementById('status');
+    const avatar = document.getElementById('avatar');
+    const username = document.getElementById('username');
+    const displayName = document.getElementById('displayName');
+    const connectButton = document.getElementById('connectButton');
+    const message = document.getElementById('message');
+
+    async function loadAccount() {
+      const params = new URLSearchParams(location.search);
+
+      if (params.get('roblox') === 'connected') {
+        message.textContent = 'Your Roblox account was connected successfully!';
+      }
+
+      if (params.has('roblox_error')) {
+        message.textContent = params.get('roblox_error');
+      }
+
+      try {
+        const response = await fetch('/api/auth/me', {
+          credentials: 'same-origin'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Could not load your account.');
+        }
+
+        if (!data.authenticated) {
+          statusText.textContent = 'You are not connected to a BRHL account.';
+          connectButton.hidden = false;
+          return;
+        }
+
+        statusText.textContent = 'Your Roblox account is connected.';
+        username.textContent = '@' + data.account.username;
+        displayName.textContent = data.account.display_name || '';
+
+        if (data.account.avatar_url) {
+          avatar.src = data.account.avatar_url;
+          avatar.style.display = 'block';
+        }
+
+      } catch (error) {
+        statusText.textContent = 'Could not load account information.';
+        message.textContent = error.message;
+      }
+    }
+
+    loadAccount();
+  </script>
+</body>
+</html>
