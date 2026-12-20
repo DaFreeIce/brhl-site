@@ -493,23 +493,20 @@ pages.game = () => {
   `;
 };
 
-// ============================================
-// Draft page
-// ============================================
-
 pages.draft = () => {
   const lotteryOrder = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
 
-  // Current owners of traded picks.
-  const tradedPicks = {
-    'S1-2-nyr': 'min',
-    'S1-4-min': 'nyr',
-    'S1-5-nyr': 'min',
-    'S2-1-min': 'nyr',
-    'S2-3-nyr': 'min'
-  };
+  // All traded picks from league data.
+  const tradedPicks = (D.trades || []).flatMap(trade => trade.picks || []);
 
-  // Get team information.
+  // Original pick owner -> current pick owner.
+  const pickOwners = new Map(
+    tradedPicks.map(pick => [
+      `${pick.season}-${pick.round}-${pick.from}`,
+      pick.to
+    ])
+  );
+
   const teamName = (id) => team(id)?.name || id.toUpperCase();
 
   // Display team logo and name together.
@@ -527,7 +524,7 @@ pages.draft = () => {
   };
 
   const pickOwner = (owner, originalTeam) => {
-  const traded = owner !== originalTeam;
+    const traded = owner !== originalTeam;
 
     return `
       <span class="draft-owner">
@@ -542,8 +539,7 @@ pages.draft = () => {
   // Build an individual Season 1 pick.
   const renderPick = (round, originalTeam, pickNumber) => {
     const key = `S1-${round}-${originalTeam}`;
-    const owner = tradedPicks[key] || originalTeam;
-    const traded = owner !== originalTeam;
+    const owner = pickOwners.get(key) || originalTeam;
 
     return [
       round,
@@ -570,16 +566,16 @@ pages.draft = () => {
     );
   }).flat();
 
-  // Season 2 picks that have already been traded.
-  const seasonTwoPicks = [
-    ['S2', '1st Round', 'min', 'nyr'],
-    ['S2', '3rd Round', 'nyr', 'min']
-  ].map(([seasonName, round, originalTeam, owner]) => [
-    seasonName,
-    round,
-    teamPick(originalTeam),
-    pickOwner(owner, originalTeam)
-  ]);
+  // All traded Season 2 picks.
+  const seasonTwoPicks = tradedPicks
+    .filter(pick => pick.season === 'S2')
+    .sort((a, b) => a.round - b.round)
+    .map(pick => [
+      'S2',
+      `${pick.round}${pick.round === 1 ? 'st' : pick.round === 2 ? 'nd' : pick.round === 3 ? 'rd' : 'th'} Round`,
+      teamPick(pick.from),
+      pickOwner(pick.to, pick.from)
+    ]);
 
   return `
     <section class="draft-page">
@@ -599,10 +595,12 @@ pages.draft = () => {
 
       ${sec(
         'Season 2 Traded Picks',
-        table(
-          ['Season', 'Pick', 'Original Owner', 'Current Owner'],
-          seasonTwoPicks
-        )
+        seasonTwoPicks.length
+          ? table(
+              ['Season', 'Pick', 'Original Owner', 'Current Owner'],
+              seasonTwoPicks
+            )
+          : '<small>No Season 2 picks have been traded.</small>'
       )}
     </section>
   `;

@@ -638,13 +638,27 @@ SEASONS.S1 = {
       date: '2026-12-19',
       fromTeam: 'nyr',
       toTeam: 'min',
-      details: 'New York acquires Minnesota’s S1 4th-round pick and S2 1st-round pick. Minnesota acquires New York’s S1 2nd- and 5th-round picks and S2 3rd-round pick.'
+      details: 'New York acquires Minnesota’s S1 4th-round pick and S2 1st-round pick. Minnesota acquires New York’s S1 2nd- and 5th-round picks and S2 3rd-round pick.',
+      picks: [
+        { season: 'S1', round: 4, from: 'min', to: 'nyr' },
+        { season: 'S2', round: 1, from: 'min', to: 'nyr' },
+        { season: 'S1', round: 2, from: 'nyr', to: 'min' },
+        { season: 'S1', round: 5, from: 'nyr', to: 'min' },
+        { season: 'S2', round: 3, from: 'nyr', to: 'min' }
+      ]
     },
     {
       date: '2026-12-20',
       fromTeam: 'nyr',
       toTeam: 'phi',
-      details: 'Philadelphia acquires New York’s S1 1st-round pick, S1 3rd-round pick, and S2 4th-round pick. New York acquires Philadelphia’s S1 2nd-round pick and S1 1st-round pick.'
+      details: 'Philadelphia acquires New York’s S1 1st-round pick, S1 3rd-round pick, and S2 4th-round pick. New York acquires Philadelphia’s S1 2nd-round pick and S2 1st-round pick.',
+      picks: [
+        { season: 'S1', round: 1, from: 'nyr', to: 'phi' },
+        { season: 'S1', round: 3, from: 'nyr', to: 'phi' },
+        { season: 'S2', round: 4, from: 'nyr', to: 'phi' },
+        { season: 'S1', round: 2, from: 'phi', to: 'nyr' },
+        { season: 'S2', round: 1, from: 'phi', to: 'nyr' }
+      ]
     }
   ],
   transactions: [

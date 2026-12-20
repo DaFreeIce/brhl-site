@@ -967,34 +967,31 @@ const pages = {
     const teamName = (id) =>
       D.teams.find((t) => t.id === id)?.name || id.toUpperCase();
 
-    // Original pick owner -> current pick owner
-    const pickOwners = {
-      // Season 1
-      'S1-1-nyr': 'phi',
-      'S1-2-nyr': 'min',
-      'S1-3-nyr': 'phi',
-      'S1-4-min': 'nyr',
-      'S1-5-nyr': 'min',
-      'S1-1-phi': 'nyr',
-      'S1-2-phi': 'nyr',
+    const tradedPicks = (D.trades || []).flatMap(trade => trade.picks || []);
 
-      // Season 2
-      'S2-1-min': 'nyr',
-      'S2-3-nyr': 'min',
-      'S2-4-nyr': 'phi'
-    };
+    // Original pick owner -> current pick owner
+    const pickOwners = new Map();
+
+    tradedPicks.forEach(pick => {
+      pickOwners.set(
+        `${pick.season}-${pick.round}-${pick.from}`,
+        pick.to
+      );
+    });
 
     const renderPick = (seasonKey, round, originalTeam, number) => {
-      const owner = pickOwners[`${seasonKey}-${round}-${originalTeam}`] || originalTeam;
-
-      const via = owner !== originalTeam
-        ? `<small>via ${originalTeam.toUpperCase()}</small>`
-        : '';
+      const owner =
+        pickOwners.get(`${seasonKey}-${round}-${originalTeam}`) || originalTeam;
 
       return `
         <div class="draft-pick">
           <span class="draft-pick-number">${number}</span>
-          <span>${E(teamName(owner))}${via}</span>
+          <span>
+            ${E(teamName(owner))}
+            ${owner !== originalTeam
+              ? `<small class="draft-via">via ${originalTeam.toUpperCase()}</small>`
+              : ''}
+          </span>
         </div>
       `;
     };
@@ -1010,10 +1007,17 @@ const pages = {
       </section>
     `;
 
+    const ordinal = (round) =>
+      `${round}${round === 1 ? 'st' : round === 2 ? 'nd' : round === 3 ? 'rd' : 'th'}`;
+
+    const season2Picks = tradedPicks
+      .filter(pick => pick.season === 'S2')
+      .sort((a, b) => a.round - b.round);
+
     return `
       <div class="box draft-page">
         <h2>Season 1 Draft</h2>
-        <p>Snake Draft Format</p>
+        <p>Five-round snake draft. Traded picks are shown with their original owners.</p>
 
         ${renderRound(1, order)}
         ${renderRound(2, [...order].reverse())}
@@ -1024,9 +1028,16 @@ const pages = {
         <section class="draft-round">
           <h3>Season 2 Traded Picks</h3>
           <div class="draft-order-list">
-            ${renderPick('S2', 1, 'min', 'S2 1st')}
-            ${renderPick('S2', 3, 'nyr', 'S2 3rd')}
-            ${renderPick('S2', 4, 'nyr', 'S2 4th')}
+            ${season2Picks.length
+              ? season2Picks.map(pick =>
+                  renderPick(
+                    'S2',
+                    pick.round,
+                    pick.from,
+                    `S2 ${ordinal(pick.round)}`
+                  )
+                ).join('')
+              : '<small>No Season 2 picks have been traded.</small>'}
           </div>
         </section>
       </div>
