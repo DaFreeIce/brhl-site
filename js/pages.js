@@ -969,11 +969,19 @@ const pages = {
 
     // Original pick owner -> current pick owner
     const pickOwners = {
+      // Season 1
+      'S1-1-nyr': 'phi',
       'S1-2-nyr': 'min',
+      'S1-3-nyr': 'phi',
       'S1-4-min': 'nyr',
       'S1-5-nyr': 'min',
+      'S1-1-phi': 'nyr',
+      'S1-2-phi': 'nyr',
+
+      // Season 2
       'S2-1-min': 'nyr',
-      'S2-3-nyr': 'min'
+      'S2-3-nyr': 'min',
+      'S2-4-nyr': 'phi'
     };
 
     const renderPick = (seasonKey, round, originalTeam, number) => {
