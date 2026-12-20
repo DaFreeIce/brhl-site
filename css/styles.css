@@ -3151,3 +3151,108 @@ a[data-player-profile]:hover {
 .stats-tabs {
   margin-bottom: 12px;
 }
+
+/* Legal pages */
+
+.legal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 65px;
+}
+
+.legal-logo {
+  color: white;
+  font: 800 34px 'Barlow Condensed', sans-serif;
+  text-decoration: none;
+}
+
+.legal-home {
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal-home:hover {
+  color: var(--blue);
+}
+
+.legal-page {
+  max-width: 900px;
+  padding-top: 35px;
+  padding-bottom: 35px;
+}
+
+.legal-card {
+  padding: 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.legal-eyebrow {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.legal-card h1 {
+  margin: 5px 0;
+  font: 800 38px 'Barlow Condensed', sans-serif;
+}
+
+.legal-updated {
+  margin: 0 0 25px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.legal-card h2 {
+  margin-top: 26px;
+  font-size: 22px;
+}
+
+.legal-card p,
+.legal-card li {
+  line-height: 1.7;
+}
+
+.legal-card li {
+  margin-bottom: 7px;
+}
+
+.legal-card a {
+  color: var(--blue);
+}
+
+.legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.legal-site-footer {
+  padding-top: 15px;
+  padding-bottom: 20px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .legal-page {
+    padding-top: 18px;
+    padding-bottom: 20px;
+  }
+
+  .legal-card {
+    padding: 20px;
+  }
+
+  .legal-card h1 {
+    font-size: 32px;
+  }
+}
