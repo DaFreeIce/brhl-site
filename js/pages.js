@@ -985,11 +985,10 @@ const pages = {
     };
 
     const renderPick = (seasonKey, round, originalTeam, number) => {
-      const owner =
-        pickOwners[`${seasonKey}-${round}-${originalTeam}`] || originalTeam;
+      const owner = pickOwners[`${seasonKey}-${round}-${originalTeam}`] || originalTeam;
 
       const via = owner !== originalTeam
-        ? ` <small>via (${originalTeam.toUpperCase()})</small>`
+        ? `<small>via ${originalTeam.toUpperCase()}</small>`
         : '';
 
       return `
@@ -1027,6 +1026,7 @@ const pages = {
           <div class="draft-order-list">
             ${renderPick('S2', 1, 'min', 'S2 1st')}
             ${renderPick('S2', 3, 'nyr', 'S2 3rd')}
+            ${renderPick('S2', 4, 'nyr', 'S2 4th')}
           </div>
         </section>
       </div>
