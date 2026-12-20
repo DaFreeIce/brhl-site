@@ -34,6 +34,36 @@ const GAME_DATES = {
     12: null,
 };
 
+// Start times for each game day, in the order the games are listed above.
+// Example: 1: ['7:30 PM', '8:00 PM', '8:30 PM']
+// Leave a day as null until times are announced (the site shows "TBD").
+const GAME_TIMES = {
+    1: null,
+    2: null,
+    3: null,
+    4: null,
+    5: null,
+    6: null,
+    7: null,
+    8: null,
+    9: null,
+    10: null,
+    11: null,
+    12: null,
+};
+
+// Optional game details shown on a game's page after it is played.
+// Key is the game id (S1-01, S1-02 ... in the order of the schedule above).
+// S1-01: {
+//   venue: 'BRHL Arena',
+//   periods: [ { label: '1', away: 1, home: 0 }, { label: '2', away: 0, home: 2 } ],
+//   shots: { away: 24, home: 30 },
+//   goals: [ { period: '1', time: '12:44', team: 'CHI', scorer: 'Name', assists: ['A', 'B'] } ],
+//   stars: ['Name 1', 'Name 2', 'Name 3'],
+//   notes: 'Anything else worth mentioning.'
+// }
+const GAME_DETAILS = {};
+
 const TEAM_NAMES = {
     PHI: 'Philadelphia Flyers',
     NYR: 'New York Rangers',
@@ -60,7 +90,16 @@ const teamId = (code) => {
     return t.id;
 };
 
-SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot]) => ({
+const slotInDay = {};
+
+SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot], index) => {
+    const slot = (slotInDay[n] = (slotInDay[n] ?? -1) + 1);
+    const id = 'S1-' + String(index + 1).padStart(2, '0');
+
+    return {
+    id,
+    time: GAME_TIMES[n]?.[slot] || null,
+    details: GAME_DETAILS[id] || null,
     gameNumber: n,
     gameDay: 'Game ' + String(n).padStart(2, '0'),
     date: GAME_DATES[n],
@@ -75,7 +114,8 @@ SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot]) => ({
             : ot === 'OT'
                 ? 'Final OT'
                 : 'Final',
-}));
+    };
+});
 
 // Draft picks: pick number: ['team', 'player', 'position']
 const PICKS = {

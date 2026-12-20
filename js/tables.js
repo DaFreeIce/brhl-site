@@ -1,9 +1,11 @@
 
 // Game cards, tables, standings and stats
 
+// ============================================
 // Building blocks
+// ============================================
 
-// One game card
+// One game card. The whole card opens that game's page.
 const game = (g) => {
   const row = (side, score) => `
     <div class="r">
@@ -11,15 +13,21 @@ const game = (g) => {
       <b>${final(g) ? E(g[score]) : ''}</b>
     </div>`;
 
+  const status = final(g) ? g.status : (g.time || 'TBD');
+  const open = g.id
+    ? `<a class="g game-link" href="${gameHref(g)}" title="Open game details">`
+    : '<div class="g">';
+  const close = g.id ? '</a>' : '</div>';
+
   return `
-    <div class="g">
+    ${open}
       <small class="game-card-meta">
-        <span>${E(g.date)}</span>
-        <span class="game-status">${E(g.status)}</span>
+        <span>${g.date ? E(fmtDate(g.date, { month: 'short', day: 'numeric' })) : 'Date TBD'}</span>
+        <span class="game-status">${E(status)}</span>
       </small>
       ${row('away', 'as')}
       ${row('home', 'hs')}
-    </div>`;
+    ${close}`;
 };
 
 // A table from column headings and rows
@@ -51,48 +59,52 @@ const newsList = (stories) =>
     .map((n) => `<p><b>${E(n.title)}</b><br><small>${E(n.date)}</small><br>${E(n.body)}</p>`)
     .join('') || '<small>No news yet.</small>';
 
+// ============================================
 // Standings
+// ============================================
 
 // Completed game types:
-// Final = regulation
-// Final OT = overtime
-// Final SO = shootout
+// Final = regulation, Final OT = overtime, Final SO = shootout
+// A loss in overtime or a shootout counts as an OTL.
 
-function teamRecord(t) {
+function teamRecord(t, games = D.games) {
   const record = {
     t,
     gp: 0,
     w: 0,
     l: 0,
     otl: 0,
-    sol: 0,
     rw: 0,
     otw: 0,
     sow: 0,
     gf: 0,
     ga: 0,
-    home: { w: 0, l: 0, otl: 0, sol: 0 },
-    away: { w: 0, l: 0, otl: 0, sol: 0 },
+    home: { w: 0, l: 0, otl: 0 },
+    away: { w: 0, l: 0, otl: 0 },
     so: { w: 0, l: 0 },
     recent: [],
   };
 
-  const games = D.games
+  const played = games
     .filter(
       (g) =>
         final(g) &&
         (g.home === t.id || g.away === t.id)
     )
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    .sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)) ||
+      (a.gameNumber || 0) - (b.gameNumber || 0)
+    );
 
-  games.forEach((g) => {
+  played.forEach((g) => {
     const isHome = g.home === t.id;
-    const goalsFor = +(isHome ? g.hs : g.as);
-    const goalsAgainst = +(isHome ? g.as : g.hs);
-    const gameType = g.status;
+    const goalsFor = +(isHome ? g.hs : g.as) || 0;
+    const goalsAgainst = +(isHome ? g.as : g.hs) || 0;
+    const overtime = g.status === 'Final OT';
+    const shootout = g.status === 'Final SO';
 
     const won = goalsFor > goalsAgainst;
-    const lost = goalsFor < goalsAgainst;
+    const place = isHome ? record.home : record.away;
 
     record.gp++;
     record.gf += goalsFor;
@@ -100,68 +112,39 @@ function teamRecord(t) {
 
     if (won) {
       record.w++;
+      place.w++;
 
-      if (gameType === 'Final OT') {
-        record.otw++;
-      } else if (gameType === 'Final SO') {
-        record.sow++;
-      } else {
-        record.rw++;
-      }
-    } else if (lost) {
-      if (gameType === 'Final OT') {
-        record.otl++;
-      } else if (gameType === 'Final SO') {
-        record.sol++;
-      } else {
-        record.l++;
-      }
-    }
+      if (overtime) record.otw++;
+      else if (shootout) record.sow++;
+      else record.rw++;
 
-    // Home and away records
-    const location = isHome ? record.home : record.away;
+      if (shootout) record.so.w++;
+      record.recent.push('W');
+    } else if (overtime || shootout) {
+      record.otl++;
+      place.otl++;
 
-    if (won) {
-      location.w++;
-    } else if (gameType === 'Final OT') {
-      location.otl++;
-    } else if (gameType === 'Final SO') {
-      location.sol++;
+      if (shootout) record.so.l++;
+      record.recent.push('OTL');
     } else {
-      location.l++;
+      record.l++;
+      place.l++;
+      record.recent.push('L');
     }
-
-    // Shootout record
-    if (gameType === 'Final SO') {
-      if (won) record.so.w++;
-      else record.so.l++;
-    }
-
-    // Last 10 games
-    record.recent.push(
-      won
-        ? 'W'
-        : gameType === 'Final OT'
-          ? 'OTL'
-          : gameType === 'Final SO'
-            ? 'SOL'
-            : 'L'
-    );
   });
 
-  record.p = record.w * 2 + record.otl + record.sol;
+  record.p = record.w * 2 + record.otl;
+  record.row = record.rw + record.otw;
   record.diff = record.gf - record.ga;
   record.pct = record.gp ? (record.p / (record.gp * 2)).toFixed(3) : '.000';
 
-  // Last 10 games
+  // Last 10 games, written W-L-OTL
   const last10 = record.recent.slice(-10);
-
-  const last10W = last10.filter((x) => x === 'W').length;
-  const last10L = last10.filter((x) => x === 'L').length;
-  const last10OTL = last10.filter((x) => x === 'OTL').length;
-  const last10SOL = last10.filter((x) => x === 'SOL').length;
-
-  record.l10 = `${last10W}-${last10L}-${last10OTL}-${last10SOL}`;
+  record.l10 = [
+    last10.filter((x) => x === 'W').length,
+    last10.filter((x) => x === 'L').length,
+    last10.filter((x) => x === 'OTL').length
+  ].join('-');
 
   // Current streak
   const lastResult = record.recent.at(-1);
@@ -174,83 +157,38 @@ function teamRecord(t) {
     }
   }
 
-  record.streak = lastResult
-    ? `${lastResult}${streakCount}`
-    : '-';
+  record.streak = lastResult ? `${lastResult}${streakCount}` : '-';
 
   return record;
 }
 
-// Calculate a team's playoff record
-function playoffTeamRecord(t) {
-  const record = {
-    t,
-    gp: 0,
-    w: 0,
-    l: 0,
-    gf: 0,
-    ga: 0,
-    diff: 0,
-  };
-
-  const games = (D.playoffGames || []).filter(
-    (g) =>
-      g.status?.startsWith('Final') &&
-      (g.home === t.id || g.away === t.id)
-  );
-
-  games.forEach((g) => {
-    const isHome = g.home === t.id;
-    const goalsFor = +(isHome ? g.hs : g.as);
-    const goalsAgainst = +(isHome ? g.as : g.hs);
-
-    record.gp++;
-    record.gf += goalsFor;
-    record.ga += goalsAgainst;
-
-    if (goalsFor > goalsAgainst) {
-      record.w++;
-    } else {
-      record.l++;
-    }
-  });
-
-  record.diff = record.gf - record.ga;
-
-  return record;
-}
-
-// Build the playoff standings table
-function playoffStandings() {
-  const records = D.teams
-    .map(playoffTeamRecord)
+// Teams ranked by points, then wins, goal difference and goals for
+function rankedRecords(games = D.games) {
+  return D.teams
+    .map((t) => teamRecord(t, games))
     .sort(
-      (a, b) =>
-        b.w - a.w ||
-        b.diff - a.diff ||
-        b.gf - a.gf
+      (x, y) =>
+        y.p - x.p ||
+        y.w - x.w ||
+        y.diff - x.diff ||
+        y.gf - x.gf
     );
-
-  const rows = records.map((s, index) => [
-    index + 1,
-    tn(s.t.id),
-    s.gp,
-    s.w,
-    s.l,
-    s.gf,
-    s.ga,
-    s.diff > 0 ? `+${s.diff}` : s.diff,
-  ]);
-
-  return `
-    <div class="table-scroll standings-scroll">
-      ${table(
-        ['#', 'Team', 'GP', 'W', 'L', 'GF', 'GA', 'DIFF'],
-        rows
-      )}
-    </div>
-  `;
 }
+
+const getTeamRecord = (teamId) =>
+  teamRecord(team(teamId));
+
+const getTeamRank = (teamId) =>
+  rankedRecords().findIndex((r) => r.t.id === teamId) + 1;
+
+const ordinal = (n) => {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
+
+// Records only count playoff games here
+const playoffGamesList = () => D.playoffGames || [];
 
 const renderPlayoffBracket = () => {
   const officialTeams = D.teams.filter(
@@ -435,37 +373,19 @@ const renderPlayoffBracket = () => {
 };
 
 
-// Sorted by points, wins, then goal difference
-function standings(compact = false) {
-  const records = D.teams
-    .map(teamRecord)
-    .sort(
-      (x, y) =>
-        y.p - x.p ||
-        y.w - x.w ||
-        y.diff - x.diff ||
-        y.gf - x.gf
-    );
+
+// Standings table. type is 'regular' or 'playoffs'
+function standings(compact = false, type = 'regular') {
+  const games = type === 'playoffs' ? playoffGamesList() : D.games;
+  const records = rankedRecords(games);
+  const slash = (r) => `${r.w}-${r.l}-${r.otl}`;
 
   const rows = records.map((s, index) => {
     const rank = index + 1;
 
     if (compact) {
-      return [
-        rank,
-        tn(s.t.id),
-        s.gp,
-        s.w,
-        s.l,
-        s.otl,
-        s.sol,
-        `<b>${s.p}</b>`,
-      ];
+      return [rank, tn(s.t.id), s.gp, s.w, s.l, s.otl, `<b>${s.p}</b>`];
     }
-
-    const home = `${s.home.w}-${s.home.l}-${s.home.otl}-${s.home.sol}`;
-    const away = `${s.away.w}-${s.away.l}-${s.away.otl}-${s.away.sol}`;
-    const shootout = `${s.so.w}-${s.so.l}`;
 
     return [
       rank,
@@ -474,30 +394,27 @@ function standings(compact = false) {
       s.w,
       s.l,
       s.otl,
-      s.sol,
       `<b>${s.p}</b>`,
       s.pct,
       s.rw,
-      s.rw + s.otw,
-      s.otw,
-      s.sow,
+      s.row,
       s.gf,
       s.ga,
-      s.diff > 0 ? `+${s.diff}` : s.diff,
-      home,
-      away,
-      shootout,
+      signed(s.diff),
+      slash(s.home),
+      slash(s.away),
+      `${s.so.w}-${s.so.l}`,
       s.l10,
       s.streak,
     ];
   });
 
   const headings = compact
-    ? ['#', 'Team', 'GP', 'W', 'L', 'OTL', 'SOL', 'PTS']
+    ? ['#', 'Team', 'GP', 'W', 'L', 'OTL', 'PTS']
     : [
-        '#', 'Team', 'GP', 'W', 'L', 'OTL', 'SOL', 'PTS', 'P%',
-        'RW', 'ROW', 'OTW', 'SOW', 'GF', 'GA', 'DIFF',
-        'HOME', 'AWAY', 'S/O', 'L10', 'STRK',
+        'Rank', 'Team', 'GP', 'W', 'L', 'OTL', 'PTS', 'P%',
+        'RW', 'ROW', 'GF', 'GA', 'DIFF',
+        'Home', 'Away', 'S/O', 'L10', 'Strk',
       ];
 
   const content = table(headings, rows);
@@ -507,14 +424,36 @@ function standings(compact = false) {
     : `<div class="table-scroll standings-scroll">${content}</div>`;
 }
 
+// Kept so older code that calls it still works
+const playoffStandings = () => standings(false, 'playoffs');
+
+// ============================================
 // Player stats
+// ============================================
 
 const points = (p) => (+p.g || 0) + (+p.a || 0);
+
+// Regular season stats live on the player, playoff stats on playoffStats
+const statsFor = (p, mode = 'regular') =>
+  mode === 'playoffs' ? (p.playoffStats || {}) : p;
+
+// Average time on ice per game, written m:ss
+const toiPerGame = (s) => {
+  const gp = +s.gp || 0;
+  const minutes = +s.minutesPlayed || 0;
+  if (!gp || !minutes) return '-';
+
+  const seconds = Math.round((minutes / gp) * 60);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+const playerLink = (p) =>
+  `<a href="#player" data-player-profile="${E(p.robloxUsername || p.name)}">${E(p.name)}</a>`;
 
 // Top skaters by points
 const skaters = (count) => {
   const rows = D.players
-    .filter((p) => p.pos !== 'G')
+    .filter(isSkater)
     .sort((a, b) =>
       points(b) - points(a) ||
       (+b.g || 0) - (+a.g || 0) ||
@@ -522,7 +461,7 @@ const skaters = (count) => {
     )
     .slice(0, count)
     .map((p) => [
-      E(p.name),
+      playerLink(p),
       tn(p.team, 'abbr'),
       +p.gp || 0,
       +p.g || 0,
@@ -544,68 +483,32 @@ const skaters = (count) => {
 const pct = (p) => (+p.sa ? (p.sv / p.sa).toFixed(3) : '-');
 
 // Goalies, best save percentage first
-const goalies = () => {
-  const rows = D.players
-    .filter((p) => p.pos === 'G')
-    .sort((a, b) => {
-      const pctA = +a.sa ? (+a.sv || 0) / +a.sa : -1;
-      const pctB = +b.sa ? (+b.sv || 0) / +b.sa : -1;
-      return pctB - pctA;
-    })
-    .map((p) => {
-      const saves = +p.sv || 0;
-      const shotsAgainst = +p.sa || 0;
-      const goalsAgainst = +p.ga || 0;
-      const minutes = +p.minutesPlayed || 0;
+const goalies = () => statsGoalieTable(D.players.filter(isGoalie));
 
-      const gaa = minutes
-        ? ((goalsAgainst / minutes) * 60).toFixed(2)
-        : '-';
-
-      return [
-        E(p.name),
-        tn(p.team, 'abbr'),
-        +p.gp || 0,
-        +p.w || 0,
-        +p.l || 0,
-        +p.otl || 0,
-        saves,
-        shotsAgainst,
-        pct(p),
-        gaa,
-        +p.so || 0,
-      ];
-    });
-
-  return `<div class="stats-table-scroll">${table(
-    ['Goalie', 'Team', 'GP', 'W', 'L', 'OTL', 'SV', 'SA', 'SV%', 'GAA', 'SO'],
-    rows
-  )}</div>`;
-};
-
-// Expanded skater statistics
-function statsSkaterTable(players) {
+// Skater statistics: Player, Team, GP, G, A, PTS, S, S%, HITS, TOI
+function statsSkaterTable(players, mode = 'regular') {
   const rows = [...players]
+    .map((p) => ({ p, s: statsFor(p, mode) }))
     .sort((a, b) =>
-      points(b) - points(a) ||
-      (+b.g || 0) - (+a.g || 0) ||
-      (+b.a || 0) - (+a.a || 0)
+      points(b.s) - points(a.s) ||
+      (+b.s.g || 0) - (+a.s.g || 0) ||
+      (+b.s.a || 0) - (+a.s.a || 0)
     )
-    .map((p) => {
-      const shots = +p.sog || 0;
-      const goals = +p.g || 0;
+    .map(({ p, s }) => {
+      const shots = +s.sog || 0;
+      const goals = +s.g || 0;
 
       return [
-        E(p.name),
+        playerLink(p),
         tn(p.team, 'abbr'),
-        +p.gp || 0,
+        +s.gp || 0,
         goals,
-        +p.a || 0,
-        points(p),
+        +s.a || 0,
+        points(s),
         shots,
         shots ? ((goals / shots) * 100).toFixed(1) + '%' : '-',
-        p.hits ?? '-',
-        p.minutesPlayed ?? '-',
+        s.hits ?? '-',
+        toiPerGame(s),
       ];
     });
 
@@ -615,39 +518,41 @@ function statsSkaterTable(players) {
   )}</div>`;
 }
 
-// Expanded goalie statistics
-function statsGoalieTable(players) {
+// Goalie statistics:
+// Player, Team, GP, W, L, OTL, SV, SA, GAA, SV%, SO, GA
+function statsGoalieTable(players, mode = 'regular') {
   const rows = [...players]
+    .map((p) => ({ p, s: statsFor(p, mode) }))
     .sort((a, b) => {
-      const pctA = +a.sa ? (+a.sv || 0) / +a.sa : -1;
-      const pctB = +b.sa ? (+b.sv || 0) / +b.sa : -1;
+      const pctA = +a.s.sa ? (+a.s.sv || 0) / +a.s.sa : -1;
+      const pctB = +b.s.sa ? (+b.s.sv || 0) / +b.s.sa : -1;
 
       return pctB - pctA;
     })
-    .map((p) => {
-      const minutes = +p.minutesPlayed || 0;
-      const goalsAgainst = +p.ga || 0;
-      const shotsAgainst = +p.sa || 0;
-      const saves = +p.sv || 0;
+    .map(({ p, s }) => {
+      const minutes = +s.minutesPlayed || 0;
+      const goalsAgainst = +s.ga || 0;
+      const shotsAgainst = +s.sa || 0;
+      const saves = +s.sv || 0;
 
       return [
-        E(p.name),
+        playerLink(p),
         tn(p.team, 'abbr'),
-        +p.gp || 0,
-        +p.w || 0,
-        +p.l || 0,
-        +p.otl || 0,
+        +s.gp || 0,
+        +s.w || 0,
+        +s.l || 0,
+        +s.otl || 0,
         saves,
         shotsAgainst,
-        shotsAgainst ? (saves / shotsAgainst).toFixed(3) : '-',
         minutes ? ((goalsAgainst / minutes) * 60).toFixed(2) : '-',
-        +p.so || 0,
+        shotsAgainst ? (saves / shotsAgainst).toFixed(3) : '-',
+        +s.so || 0,
         goalsAgainst,
       ];
     });
 
   return `<div class="stats-table-scroll">${table(
-    ['Player', 'Team', 'GP', 'W', 'L', 'OTL', 'SV', 'SA', 'SV%', 'GAA', 'SO', 'GA'],
+    ['Player', 'Team', 'GP', 'W', 'L', 'OTL', 'SV', 'SA', 'GAA', 'SV%', 'SO', 'GA'],
     rows
   )}</div>`;
 }

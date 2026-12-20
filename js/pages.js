@@ -15,14 +15,14 @@ const gameList = (games, emptyText) =>
 const list = (items, draw) =>
   items.map(draw).join('') || '<small>Nothing here yet.</small>';
 
+const OVR_DEFAULT = 70;
+const ovrOf = (p) => +p.ovr || OVR_DEFAULT;
+
 const playerRows = (players) =>
   table(
     ['Player', 'Team', 'Position', 'GP'],
     players.map((p) => [
-      `<a href="#player"
-        data-player-profile="${E(p.robloxUsername || p.name)}">
-        ${E(p.name)}
-      </a>`,
+      playerLink(p),
       tn(p.team, 'abbr'),
       E(p.pos),
       +p.gp || 0
@@ -32,10 +32,10 @@ const playerRows = (players) =>
 // Top 10 skaters in one category
 const leaderBox = (title, value, label) => {
   const rows = D.players
-    .filter((p) => p.pos !== 'G')
+    .filter(isSkater)
     .sort((a, b) => value(b) - value(a))
     .slice(0, 10)
-    .map((p) => [E(p.name), tn(p.team, 'abbr'), value(p)]);
+    .map((p) => [playerLink(p), tn(p.team, 'abbr'), value(p)]);
 
   return sec(title, table(['Player', 'Team', label], rows));
 };
@@ -45,56 +45,67 @@ function found() {
   const q = query.toLowerCase();
   if (!q) return '<small>Type a player or team name.</small>';
 
-  const matches = (x) => x.name.toLowerCase().includes(q);
-  const players = playerRows(D.players.filter(matches));
-  const teams = list(D.teams.filter(matches), (t) => `<p>${tn(t.id)}</p>`);
+  const matchesPlayer = (x) =>
+    x.name.toLowerCase().includes(q) ||
+    (x.robloxUsername || '').toLowerCase().includes(q);
+  const matchesTeam = (x) => x.name.toLowerCase().includes(q);
+  const players = playerRows(D.players.filter(matchesPlayer));
+  const teams = list(D.teams.filter(matchesTeam), (t) => `<p>${tn(t.id)}</p>`);
 
   return `<h2>Players</h2>${players}<h2>Teams</h2>${teams}`;
 }
 
-// Standings and stats across every season
-function allTime() {
-  const all = Object.values(SEASONS);
-  const teams = {};
-  const players = {};
+// Find a team in any season (teams can change between seasons)
+const anyTeam = (id) => {
+  for (const s of Object.values(SEASONS)) {
+    const t = s.teams.find((x) => x.id === id || x.abbr === id || x.name === id);
+    if (t) return t;
+  }
+  return null;
+};
 
-  all.forEach((s) => {
-    s.teams.forEach((t) => (teams[t.id] = t));
-    s.players.forEach((p) => {
-      const total = (players[p.name] ??= { name: p.name, pos: p.pos });
-      total.team = p.team;
-      ['gp', 'g', 's', 'sv', 'sa'].forEach((key) => {
-        total[key] = (total[key] || 0) + (+p[key] || 0);
-      });
-    });
-  });
+const teamChip = (id) => {
+  const t = anyTeam(id);
+  return t ? dot(t) + E(t.name) : E(id || '');
+};
 
-  // Swap in the combined data, build the tables, then swap back
-  const current = D;
-  D = {
-    teams: Object.values(teams),
-    players: Object.values(players),
-    games: all.flatMap((s) => s.games),
-  };
+// Run a function with the data of another season selected
+const withSeason = (key, fn) => {
+  const keep = D;
+  D = SEASONS[key];
 
-  const html =
-    sec('All-time Standings', standings()) +
-    sec('All-time Skaters', skaters(100)) +
-    sec('All-time Goalies', goalies());
+  try {
+    return fn();
+  } finally {
+    D = keep;
+  }
+};
 
-  D = current;
+// The same player in different seasons
+const playerKey = (p) => (p.robloxUsername || p.name || '').toLowerCase();
 
-  return html;
-}
+// Add two stat objects together (used for "Both" in records)
+const STAT_KEYS = ['gp', 'g', 'a', 'sog', 'hits', 'pim', 'ppg', 'plusMinus',
+  'w', 'l', 'otl', 'sv', 'sa', 'ga', 'so', 'minutesPlayed'];
 
-// ----- Pages -----
+const addStats = (a = {}, b = {}) => {
+  const sum = {};
+  STAT_KEYS.forEach((k) => { sum[k] = (+a[k] || 0) + (+b[k] || 0); });
+  return sum;
+};
+
+// ----- State -----
 
 let selectedStandingsType = 'regular';
-let selectedStatsSeason = 'regular';
-let statsPlayerType = 'skaters';
+
+// Statistics page
+let statsView = 'stats';          // 'stats' or 'ratings'
+let statsMode = 'regular';        // 'regular' or 'playoffs'
+let statsPlayerType = 'skaters';  // 'skaters' or 'goalies'
 let statsTeamFilter = 'all';
 let statsSearch = '';
-let ratingsPlayerType = 'forwards';
+let ratingsTab = 'forwards';      // forwards, defensemen, goalies, teams
+
 let selectedPlayerUsername = null;
 
 // Player comparison settings
@@ -103,6 +114,518 @@ let comparePlayer1 = '';
 let comparePlayer2 = '';
 let compareStats = 'all';
 let compareGames = 'regular';
+
+// Transactions page
+let txView = 'transactions';      // 'transactions' or 'freeagents'
+let txTab = 'all';
+let txTeam = 'all';
+let txSeason = 'all';
+let faTab = 'all';
+
+// Awards and history
+let awardsSeason = season;
+let historyTab = 'championships';
+let recordsMode = 'regular';
+
+// ============================================
+// Ratings (a tab inside Statistics)
+// Everyone starts at 70 OVR until a rating is set
+// ============================================
+
+function renderRatings() {
+  const tabs = [
+    ['forwards', 'Forwards'],
+    ['defensemen', 'Defensemen'],
+    ['goalies', 'Goalies'],
+    ['teams', 'Teams']
+  ];
+
+  const tabButtons = `
+    <div class="stats-tabs">
+      ${tabs.map(([id, label]) => `
+        <button type="button" data-ratings-tab="${id}"
+          class="${ratingsTab === id ? 'active' : ''}">${label}</button>`).join('')}
+    </div>
+  `;
+
+  if (ratingsTab === 'teams') {
+    const rows = D.teams
+      .map((t) => {
+        const roster = getTeamPlayers(t.id).filter((p) => primaryGroup(p));
+        const avg = roster.length
+          ? roster.reduce((sum, p) => sum + ovrOf(p), 0) / roster.length
+          : 0;
+
+        return { t, count: roster.length, avg };
+      })
+      .sort((a, b) => b.avg - a.avg)
+      .map((r, i) => [
+        i + 1,
+        tn(r.t.id),
+        r.count,
+        r.count ? `<b>${r.avg.toFixed(1)}</b>` : '-'
+      ]);
+
+    return tabButtons +
+      '<p class="ratings-note">Team rating is the average overall of every player on the team.</p>' +
+      table(['Rank', 'Team', 'Players', 'Team OVR'], rows);
+  }
+
+  const group = { forwards: 'F', defensemen: 'D', goalies: 'G' }[ratingsTab];
+
+  const rows = D.players
+    .filter((p) => primaryGroup(p) === group)
+    .sort((a, b) => ovrOf(b) - ovrOf(a) || a.name.localeCompare(b.name))
+    .map((p, i) => [
+      i + 1,
+      playerLink(p),
+      tn(p.team, 'abbr'),
+      E(p.pos),
+      `<b>${ovrOf(p)}</b>`
+    ]);
+
+  return tabButtons +
+    '<p class="ratings-note">Every player starts at 70 OVR.</p>' +
+    `<div class="table-scroll">${table(['#', 'Player', 'Team', 'Position', 'OVR'], rows)}</div>`;
+}
+
+// ============================================
+// Transactions
+// ============================================
+
+const allTransactions = () =>
+  Object.entries(SEASONS).flatMap(([key, s]) => [
+    ...(s.transactions || []),
+    ...(s.trades || []).map((t) => ({ type: 'Trade', ...t }))
+  ].map((x) => ({ ...x, season: x.season || key })));
+
+const txCategory = (x) => {
+  const type = String(x.type || '').toLowerCase();
+
+  // Executive and owner signigns belong under Signings.
+  if (type.includes('executive') && type.includes('sign')) {
+    return 'signings';
+  }
+
+  if (type.includes('trade')) return 'trades';
+  if (type.includes('release') || type.includes('waive') || type.includes('cut')) {
+    return 'releases';
+  }
+  if (type.includes('retire')) return 'retirements';
+  if (type.includes('sign')) return 'signings';
+
+  return 'other';
+};
+
+const TX_TABS = [
+  ['all', 'All'],
+  ['signings', 'Signings'],
+  ['releases', 'Releases'],
+  ['trades', 'Trades'],
+  ['retirements', 'Retirements']
+];
+
+function renderTransactions() {
+  const seasons = Object.keys(SEASONS);
+
+  // Every team that has existed in any season
+  const teamIds = [...new Set(Object.values(SEASONS).flatMap((s) => s.teams.map((t) => t.id)))];
+
+  const involves = (x, id) =>
+    x.team === id || x.fromTeam === id || x.toTeam === id || (x.teams || []).includes(id);
+
+  const base = allTransactions()
+    .filter((x) => txSeason === 'all' || x.season === txSeason)
+    .filter((x) => txTeam === 'all' || involves(x, txTeam));
+
+  const shown = base
+    .filter((x) => txTab === 'all' || txCategory(x) === txTab)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const filters = `
+    <div class="tx-filters">
+      <label>
+        Team
+        <select id="tx-team">
+          <option value="all">All Teams</option>
+          ${teamIds.map((id) => `<option value="${E(id)}" ${txTeam === id ? 'selected' : ''}>${E(anyTeam(id)?.name || id)}</option>`).join('')}
+        </select>
+      </label>
+
+      <label>
+        Season
+        <select id="tx-season">
+          <option value="all">All Seasons</option>
+          ${seasons.map((s) => `<option value="${E(s)}" ${txSeason === s ? 'selected' : ''}>${E(s)}</option>`).join('')}
+        </select>
+      </label>
+    </div>
+
+    <div class="stats-tabs">
+      ${TX_TABS.map(([id, label]) => {
+        const count = id === 'all' ? base.length : base.filter((x) => txCategory(x) === id).length;
+
+        return `<button type="button" data-tx-tab="${id}" class="${txTab === id ? 'active' : ''}">
+          ${label} <span class="tab-count">${count}</span></button>`;
+      }).join('')}
+    </div>
+  `;
+
+  const feed = shown.length
+    ? shown.map((x) => `
+        <div class="tx-item tx-${txCategory(x)}">
+          <div class="tx-top">
+            <span class="tx-type">${E(x.type || 'Transaction')}</span>
+            <span class="tx-meta">${E(x.season)} &middot; ${E(x.date ? fmtDate(x.date, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBD')}</span>
+          </div>
+          <p>${x.playerName || x.player ? `<b>${E(x.playerName || x.player)}</b> ` : ''}${E(x.details || '')}</p>
+          ${x.fromTeam || x.toTeam
+            ? `<div class="tx-teams">${x.fromTeam ? teamChip(x.fromTeam) : ''}${x.fromTeam && x.toTeam ? ' <span>&rarr;</span> ' : ''}${x.toTeam ? teamChip(x.toTeam) : ''}</div>`
+            : x.team ? `<div class="tx-teams">${teamChip(x.team)}</div>` : ''}
+        </div>`).join('')
+    : '<p class="empty-note">No transactions match these filters yet.</p>';
+
+  return filters + `<div class="tx-feed">${feed}</div>`;
+}
+
+// ----- Free agents -----
+
+const isFreeAgent = (p) => !p.team && primaryGroup(p);
+
+function renderFreeAgents() {
+  const tabs = [
+    ['all', 'All Free Agents', null],
+    ['forwards', 'Forwards', 'F'],
+    ['defensemen', 'Defensemen', 'D'],
+    ['goalies', 'Goalies', 'G']
+  ];
+
+  const all = D.players.filter(isFreeAgent);
+  const inTab = (group) =>
+    !group ? all : all.filter((p) => primaryGroup(p) === group);
+
+  const buttons = `
+    <div class="stats-tabs">
+      ${tabs.map(([id, label, group]) => `
+        <button type="button" data-fa-tab="${id}" class="${faTab === id ? 'active' : ''}">
+          ${label} <span class="tab-count">${inTab(group).length}</span>
+        </button>`).join('')}
+    </div>
+  `;
+
+  const group = tabs.find(([id]) => id === faTab)?.[2] || null;
+  const rows = inTab(group)
+    .sort((a, b) => ovrOf(b) - ovrOf(a) || a.name.localeCompare(b.name))
+    .map((p) => [
+      playerLink(p),
+      E(p.pos),
+      E(p.tier || '-'),
+      E(p.status || 'Free Agent'),
+      ovrOf(p)
+    ]);
+
+  return buttons + `<div class="table-scroll">${table(['Player', 'Position', 'Tier', 'Status', 'OVR'], rows)}</div>`;
+}
+
+// ============================================
+// Awards
+// ============================================
+
+// BRHL Cup first, then the NHL awards
+const AWARD_LIST = [
+  { name: 'BRHL Cup', about: 'Awarded to the league champion.' },
+  {
+    name: "Presidents' Trophy",
+    about: 'Team with the best regular season record.',
+    leader: () => {
+      const top = rankedRecords()[0];
+      return top && top.gp ? E(top.t.name) : null;
+    }
+  },
+  { name: 'Hart Memorial Trophy', aliases: ['Hart Trophy', 'MVP'], about: 'Most valuable player to his team.' },
+  { name: 'Ted Lindsay Award', about: 'Most outstanding player, chosen by the players.' },
+  {
+    name: 'Art Ross Trophy',
+    about: 'Most points in the regular season.',
+    leader: () => {
+      const top = [...D.players].filter(isSkater).sort((a, b) => points(b) - points(a))[0];
+      return top && points(top) ? `${E(top.name)} (${points(top)} PTS)` : null;
+    }
+  },
+  {
+    name: 'Maurice "Rocket" Richard Trophy',
+    aliases: ['Rocket Richard Trophy', 'Maurice Richard Trophy'],
+    about: 'Most goals in the regular season.',
+    leader: () => {
+      const top = [...D.players].filter(isSkater).sort((a, b) => (+b.g || 0) - (+a.g || 0))[0];
+      return top && +top.g ? `${E(top.name)} (${top.g} G)` : null;
+    }
+  },
+  {
+    name: 'Vezina Trophy',
+    about: 'Best goaltender.',
+    leader: () => {
+      const top = D.players
+        .filter((p) => isGoalie(p) && +p.sa)
+        .sort((a, b) => b.sv / b.sa - a.sv / a.sa)[0];
+      return top ? `${E(top.name)} (${pct(top)} SV%)` : null;
+    }
+  },
+  { name: 'James Norris Memorial Trophy', aliases: ['Norris Trophy'], about: 'Best defenseman.' },
+  { name: 'Calder Memorial Trophy', aliases: ['Calder Trophy'], about: 'Best rookie.' },
+  { name: 'Frank J. Selke Trophy', aliases: ['Selke Trophy'], about: 'Best defensive forward.' },
+  { name: 'Lady Byng Memorial Trophy', aliases: ['Lady Byng Trophy'], about: 'Sportsmanship and gentlemanly play combined with excellence.' },
+  { name: 'Conn Smythe Trophy', about: 'Most valuable player of the playoffs.' },
+  { name: 'William M. Jennings Trophy', aliases: ['Jennings Trophy'], about: 'Goaltender(s) on the team with the fewest goals against.' },
+  { name: 'Mark Messier Leadership Award', about: 'Leadership on and off the ice.' }
+];
+
+// Champion of a season: from the history list, or the finished playoff bracket
+const seasonChampion = (key) => {
+  const fromHistory = HISTORY.find((x) => x.season === key);
+  if (fromHistory?.champion) return anyTeam(fromHistory.champion) || { name: fromHistory.champion, abbr: '', color: '#888' };
+
+  const winner = SEASONS[key].playoffBracket?.final?.winner;
+  return winner ? SEASONS[key].teams.find((t) => t.id === winner) || null : null;
+};
+
+// ============================================
+// History
+// ============================================
+
+function renderChampionships() {
+  const rows = Object.keys(SEASONS).map((key) => {
+    const champ = seasonChampion(key);
+    const entry = HISTORY.find((x) => x.season === key) || {};
+    const runnerUp = entry.runnerUp ? anyTeam(entry.runnerUp) : null;
+
+    return [
+      E(key),
+      champ ? dot(champ) + E(champ.name) : '<small>To be decided</small>',
+      runnerUp ? dot(runnerUp) + E(runnerUp.name) : '-',
+      E(entry.note || '')
+    ];
+  });
+
+  const counts = {};
+  Object.keys(SEASONS).forEach((key) => {
+    const champ = seasonChampion(key);
+    if (champ) counts[champ.name] = (counts[champ.name] || 0) + 1;
+  });
+
+  const titleRows = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, n]) => [E(name), n]);
+
+  return `
+    <h3 class="history-heading">BRHL Cup Champions</h3>
+    ${table(['Season', 'Champion', 'Runner-Up', 'Notes'], rows)}
+    <h3 class="history-heading">Titles by Team</h3>
+    ${titleRows.length ? table(['Team', 'Championships'], titleRows) : '<p class="empty-note">No championships have been won yet.</p>'}
+  `;
+}
+
+function renderSeasonsHistory() {
+  return Object.keys(SEASONS).reverse().map((key) => {
+    const info = withSeason(key, () => {
+      const completed = D.games.filter(final);
+      const goals = completed.reduce((sum, g) => sum + (+g.hs || 0) + (+g.as || 0), 0);
+      const topTeam = rankedRecords()[0];
+      const skaterList = D.players.filter(isSkater);
+      const leader = (fn) => {
+        const best = [...skaterList].sort((a, b) => fn(b) - fn(a))[0];
+        return best && fn(best) ? `${E(best.name)} (${fn(best)})` : '-';
+      };
+      const goalie = D.players.filter((p) => isGoalie(p) && +p.sa).sort((a, b) => b.sv / b.sa - a.sv / a.sa)[0];
+
+      return {
+        gp: completed.length,
+        total: D.games.length,
+        goals,
+        topTeam: topTeam && topTeam.gp ? topTeam : null,
+        points: leader(points),
+        goalsLeader: leader((p) => +p.g || 0),
+        assists: leader((p) => +p.a || 0),
+        goalie: goalie ? `${E(goalie.name)} (${pct(goalie)})` : '-'
+      };
+    });
+
+    const champ = seasonChampion(key);
+
+    return `
+      <div class="season-card">
+        <div class="season-card-head">
+          <h3>${E(key)}</h3>
+          <div class="season-champion">
+            <small>CHAMPION</small>
+            <b>${champ ? dot(champ) + E(champ.name) : 'To be decided'}</b>
+          </div>
+        </div>
+
+        <h4>Statistics</h4>
+        <div class="season-stats">
+          <div><b>${info.gp}/${info.total}</b><small>GAMES PLAYED</small></div>
+          <div><b>${info.goals}</b><small>TOTAL GOALS</small></div>
+          <div><b>${info.gp ? (info.goals / info.gp).toFixed(2) : '-'}</b><small>GOALS PER GAME</small></div>
+          <div><b>${info.topTeam ? E(info.topTeam.t.abbr) : '-'}</b><small>TOP SEED</small></div>
+          <div><b>${info.points}</b><small>POINTS LEADER</small></div>
+          <div><b>${info.goalsLeader}</b><small>GOALS LEADER</small></div>
+          <div><b>${info.assists}</b><small>ASSISTS LEADER</small></div>
+          <div><b>${info.goalie}</b><small>TOP GOALIE (SV%)</small></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Career totals for regular season skaters across all seasons
+function renderAllTimeLeaders() {
+  const totals = {};
+
+  Object.values(SEASONS).forEach((s) => {
+    s.players.filter(isSkater).forEach((p) => {
+      const key = playerKey(p);
+      totals[key] = totals[key] || { name: p.name, gp: 0, g: 0, a: 0, team: p.team };
+      totals[key].gp += +p.gp || 0;
+      totals[key].g += +p.g || 0;
+      totals[key].a += +p.a || 0;
+      totals[key].team = p.team;
+    });
+  });
+
+  const everyone = Object.values(totals);
+
+  const box = (title, label, value) => {
+    const rows = [...everyone]
+      .filter((p) => value(p) > 0)
+      .sort((a, b) => value(b) - value(a))
+      .slice(0, 10)
+      .map((p, i) => [i + 1, E(p.name), value(p)]);
+
+    return `
+      <div class="leader-box">
+        <h3>${title}</h3>
+        ${rows.length ? table(['#', 'Player', label], rows) : '<p class="empty-note">No data yet.</p>'}
+      </div>`;
+  };
+
+  return `
+    <p class="ratings-note">Regular season, all seasons combined.</p>
+    <div class="leader-grid">
+      ${box('Points', 'PTS', (p) => p.g + p.a)}
+      ${box('Goals', 'G', (p) => p.g)}
+      ${box('Games Played', 'GP', (p) => p.gp)}
+      ${box('Assists', 'A', (p) => p.a)}
+    </div>
+  `;
+}
+
+// Single season records, from the stats stored in every season
+function renderRecords() {
+  const modes = [['regular', 'Regular Season'], ['playoffs', 'Playoffs'], ['both', 'Both']];
+
+  const entries = [];
+
+  Object.entries(SEASONS).forEach(([key, s]) => {
+    s.players.forEach((p) => {
+      const stats = recordsMode === 'playoffs'
+        ? (p.playoffStats || {})
+        : recordsMode === 'both'
+          ? addStats(p, p.playoffStats)
+          : p;
+
+      entries.push({ key, p, stats: { ...stats, ptsTotal: (+stats.g || 0) + (+stats.a || 0) } });
+    });
+  });
+
+  const best = (pool, value, minimum = 0.0001) => {
+    const top = [...pool].sort((a, b) => value(b) - value(a))[0];
+    return top && value(top) >= minimum ? top : null;
+  };
+
+  const record = (label, pool, value, show = (v) => v) => {
+    const top = best(pool, value);
+
+    return top
+      ? [label, playerLink(top.p), tn(top.p.team, 'abbr'), E(top.key), `<b>${show(value(top))}</b>`]
+      : [label, '-', '-', '-', '-'];
+  };
+
+  const skaters = entries.filter((x) => isSkater(x.p));
+  const goalieEntries = entries.filter((x) => isGoalie(x.p));
+
+  const skaterRows = [
+    record('Most Goals', skaters, (x) => +x.stats.g || 0),
+    record('Most Assists', skaters, (x) => +x.stats.a || 0),
+    record('Most Points', skaters, (x) => x.stats.ptsTotal),
+    record('Most Games Played', skaters, (x) => +x.stats.gp || 0),
+    record('Most Shots on Goal', skaters, (x) => +x.stats.sog || 0),
+    record('Most Hits', skaters, (x) => +x.stats.hits || 0)
+  ];
+
+  const goalieRows = [
+    record('Most Wins', goalieEntries, (x) => +x.stats.w || 0),
+    record('Most Saves', goalieEntries, (x) => +x.stats.sv || 0),
+    record('Most Shutouts', goalieEntries, (x) => +x.stats.so || 0),
+    record('Best Save % (25+ shots)',
+      goalieEntries.filter((x) => (+x.stats.sa || 0) >= 25),
+      (x) => x.stats.sv / x.stats.sa,
+      (v) => v.toFixed(3))
+  ];
+
+  // Team records come from game results
+  const teamRows = [];
+  const teamEntries = [];
+
+  Object.entries(SEASONS).forEach(([key]) => {
+    withSeason(key, () => {
+      const games = recordsMode === 'playoffs'
+        ? (D.playoffGames || [])
+        : recordsMode === 'both'
+          ? [...D.games, ...(D.playoffGames || [])]
+          : D.games;
+
+      D.teams.forEach((t) => teamEntries.push({ key, t, r: teamRecord(t, games) }));
+    });
+  });
+
+  const teamRecordRow = (label, value, show = (v) => v) => {
+    const top = [...teamEntries].sort((a, b) => value(b) - value(a))[0];
+    return top && top.r.gp && value(top) > 0
+      ? [label, dot(top.t) + E(top.t.name), '-', E(top.key), `<b>${show(value(top))}</b>`]
+      : [label, '-', '-', '-', '-'];
+  };
+
+  teamRows.push(
+    teamRecordRow('Most Wins (Team)', (x) => x.r.w),
+    teamRecordRow('Most Points (Team)', (x) => x.r.p),
+    teamRecordRow('Most Goals For (Team)', (x) => x.r.gf),
+    teamRecordRow('Best Goal Differential (Team)', (x) => x.r.diff, signed)
+  );
+
+  const heads = ['Record', 'Holder', 'Team', 'Season', 'Total'];
+
+  return `
+    <div class="awards-controls">
+      <label>
+        Games
+        <select id="records-mode">
+          ${modes.map(([id, label]) => `<option value="${id}" ${recordsMode === id ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </label>
+    </div>
+
+    <div class="records-table">
+      <h3 class="history-heading">Skater Records (single season)</h3>
+      ${table(heads, skaterRows)}
+      <h3 class="history-heading">Goalie Records (single season)</h3>
+      ${table(heads, goalieRows)}
+      <h3 class="history-heading">Team Records (single season)</h3>
+      ${table(heads, teamRows)}
+    </div>
+  `;
+}
+
+// ----- Pages -----
 
 const pages = {
   home() {
@@ -200,11 +723,12 @@ const pages = {
   results: () =>
     sec('All Results', gameList(byDate().filter(final).reverse(), 'No results yet.')),
 
-  // schedule-draft.js replaces this with the grouped version
+  // schedule.js replaces this with the List and Calendar version
   schedule: () => sec('Full Schedule', gameList(byDate(), 'No games yet.')),
 
   news: () => sec('All News', newsList(newestNews())),
 
+  // ----- Standings -----
   standings() {
     const regularSeason = selectedStandingsType === 'regular';
 
@@ -223,14 +747,14 @@ const pages = {
     `;
 
     const content = regularSeason
-      ? standings()
-      : sec('Playoff Standings', playoffStandings()) +
+      ? sec('Regular Season Standings', standings())
+      : sec('Playoff Standings', standings(false, 'playoffs')) +
         sec('Playoff Bracket', renderPlayoffBracket()) +
         sec(
           'Playoff Results',
           table(
             ['Round', 'Matchup', 'Result'],
-            D.playoffs.map((x) => [
+            (D.playoffs || []).map((x) => [
               E(x.round),
               E(x.teams),
               E(x.result),
@@ -241,103 +765,86 @@ const pages = {
     return selector + content;
   },
 
+  // ----- Statistics (with a Ratings tab) -----
   stats() {
-    const selectedTeam = statsTeamFilter;
-    const selectedType = statsPlayerType;
-
-    const selectedSeason = selectedStatsSeason;
-    const playoffMode = selectedSeason === 'playoffs';
-
-    const teamOptions = [
-      `<option value="all">All Teams</option>`,
-      ...D.teams.map((t) =>
-        `<option value="${E(t.id)}" ${selectedTeam === t.id ? 'selected' : ''}>
-          ${E(t.name)}
-        </option>`
-      )
-    ].join('');
-
-    const controls = `
-      <div class="stats-controls">
-        <div class="stats-season-tabs">
-          <button type="button" data-stats-season="regular"
-            class="${!playoffMode ? 'active' : ''}">
-            Regular Season
-          </button>
-          <button type="button" data-stats-season="playoffs"
-            class="${playoffMode ? 'active' : ''}">
-            Playoffs
-          </button>
-        </div>
-
-        <div class="stats-tabs">
-          <button type="button" data-stats-type="skaters"
-            class="${selectedType === 'skaters' ? 'active' : ''}">
-            Skaters
-          </button>
-          <button type="button" data-stats-type="goalies"
-            class="${selectedType === 'goalies' ? 'active' : ''}">
-            Goalies
-          </button>
-        </div>
-
-        <select id="stats-team">
-          ${teamOptions}
-        </select>
-
-        <input id="stats-search" type="search"
-          placeholder="Search players..."
-          value="${E(statsSearch)}">
+    const viewTabs = `
+      <div class="stats-view-tabs">
+        <button type="button" data-stats-view="stats"
+          class="${statsView === 'stats' ? 'active' : ''}">Statistics</button>
+        <button type="button" data-stats-view="ratings"
+          class="${statsView === 'ratings' ? 'active' : ''}">Ratings</button>
       </div>
     `;
 
-    const players = D.players
-      .filter((p) => {
-        const isGoalie = p.pos === 'G';
-        const correctType = selectedType === 'goalies' ? isGoalie : !isGoalie;
-        const correctTeam = selectedTeam === 'all' || p.team === selectedTeam;
-        const search = statsSearch.toLowerCase();
+    if (statsView === 'ratings') {
+      return sec('Statistics', viewTabs + renderRatings());
+    }
 
-        const correctSearch =
-          p.name.toLowerCase().includes(search) ||
-          (p.robloxUsername || '').toLowerCase().includes(search);
+    const playoffMode = statsMode === 'playoffs';
 
-        const seasonStats = playoffMode ? p.playoffStats : p;
+    const controls = `
+      <div class="stats-controls">
+        <label>
+          Games
+          <select id="stats-mode">
+            <option value="regular" ${!playoffMode ? 'selected' : ''}>Regular Season</option>
+            <option value="playoffs" ${playoffMode ? 'selected' : ''}>Playoffs</option>
+          </select>
+        </label>
 
-        return correctType && correctTeam && correctSearch &&
-          (!playoffMode || !!seasonStats);
-      })
-      .map((p) => playoffMode
-        ? { ...p, ...p.playoffStats }
-        : p
-      );
+        <label>
+          Team
+          <select id="stats-team">
+            <option value="all">All Teams</option>
+            ${D.teams.map((t) => `
+              <option value="${E(t.id)}" ${statsTeamFilter === t.id ? 'selected' : ''}>
+                ${E(t.name)}
+              </option>`).join('')}
+          </select>
+        </label>
 
-    const content = selectedType === 'goalies'
-      ? statsGoalieTable(players)
-      : statsSkaterTable(players);
+        <label class="stats-search-label">
+          Search username
+          <input id="stats-search" type="search"
+            placeholder="Search players..."
+            value="${E(statsSearch)}">
+        </label>
+      </div>
 
-    const seasonHeading = playoffMode
-      ? 'PLAYOFF STATISTICS'
-      : 'REGULAR SEASON STATISTICS';
+      <div class="stats-tabs">
+        <button type="button" data-stats-type="skaters"
+          class="${statsPlayerType === 'skaters' ? 'active' : ''}">Skaters</button>
+        <button type="button" data-stats-type="goalies"
+          class="${statsPlayerType === 'goalies' ? 'active' : ''}">Goalies</button>
+      </div>
+    `;
+
+    const search = statsSearch.trim().toLowerCase();
+
+    const players = D.players.filter((p) => {
+      const group = primaryGroup(p);
+      const correctType = statsPlayerType === 'goalies' ? group === 'G' : (group === 'F' || group === 'D');
+      const correctTeam = statsTeamFilter === 'all' || p.team === statsTeamFilter;
+      const correctSearch = !search ||
+        p.name.toLowerCase().includes(search) ||
+        (p.robloxUsername || '').toLowerCase().includes(search);
+      const hasPlayoffs = !playoffMode || (+statsFor(p, 'playoffs').gp || 0) > 0;
+
+      return correctType && correctTeam && correctSearch && hasPlayoffs;
+    });
+
+    const mode = playoffMode ? 'playoffs' : 'regular';
+    const content = statsPlayerType === 'goalies'
+      ? statsGoalieTable(players, mode)
+      : statsSkaterTable(players, mode);
 
     return sec(
       'League Statistics',
+      viewTabs +
       controls +
-      `<h3 class="stats-season-heading">${seasonHeading}</h3>` +
+      `<h3 class="stats-season-heading">${playoffMode ? 'PLAYOFF' : 'REGULAR SEASON'} ${statsPlayerType === 'goalies' ? 'GOALIES' : 'SKATERS'}</h3>` +
       content
     );
-  },
-
-  teams() {
-    const boxes = D.teams.map((t) => {
-      const roster = D.players
-        .filter((p) => p.team === t.id)
-        .map((p) => [E(p.name), E(p.pos)]);
-
-      return sec(tn(t.id), table(['Player', 'Position'], roster));
-    });
-
-    return `<div class="cols">${boxes.join('') || '<p>No teams yet.</p>'}</div>`;
   },
 
   leaders() {
@@ -358,7 +865,7 @@ const pages = {
 
     return `
       ${sec(season + ' Playoffs', '<p>BRHL Cup Finals</p>')}
-      ${sec('Playoff Standings', playoffStandings())}
+      ${sec('Playoff Standings', standings(false, 'playoffs'))}
       ${sec('Playoff Bracket', renderPlayoffBracket())}
       ${sec(
         'Playoff Results',
@@ -371,6 +878,180 @@ const pages = {
     const sorted = [...D.players].sort((a, b) => a.name.localeCompare(b.name));
     return sec(season + ' Players', playerRows(sorted));
   },
+
+  // ----- Transactions (free agency and trades live here) -----
+  transactions() {
+    const viewTabs = `
+      <div class="stats-view-tabs">
+        <button type="button" data-tx-view="transactions"
+          class="${txView === 'transactions' ? 'active' : ''}">Transactions</button>
+        <button type="button" data-tx-view="freeagents"
+          class="${txView === 'freeagents' ? 'active' : ''}">Free Agents</button>
+      </div>
+    `;
+
+    return sec(
+      txView === 'freeagents' ? 'Free Agency' : 'Transactions',
+      viewTabs + (txView === 'freeagents' ? renderFreeAgents() : renderTransactions())
+    );
+  },
+
+  // ----- Awards -----
+  awards() {
+    const keys = Object.keys(SEASONS);
+    if (!SEASONS[awardsSeason]) awardsSeason = keys.at(-1);
+
+    const data = SEASONS[awardsSeason];
+
+    const picker = `
+      <div class="awards-controls">
+        <label>
+          Season
+          <select id="awards-season">
+            ${keys.map((k) => `<option value="${E(k)}" ${k === awardsSeason ? 'selected' : ''}>${E(k)}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+    `;
+
+    const winnerOf = (award) =>
+      (data.awards || []).find((a) =>
+        [award.name, ...(award.aliases || [])]
+          .some((n) => n.toLowerCase() === String(a.award).toLowerCase())
+      );
+
+    const card = (award, featured) => {
+      const given = winnerOf(award);
+      const leader = !given && award.leader ? withSeason(awardsSeason, award.leader) : null;
+
+      let winnerHtml = '<span class="award-tbd">To be announced</span>';
+
+      if (given) {
+        const t = anyTeam(given.team) ||
+          anyTeam(data.players.find((p) => playerKey(p) === String(given.winner).toLowerCase() || p.name === given.winner)?.team);
+
+        winnerHtml = `<span class="award-winner">${t ? dot(t) : ''}${E(given.winner)}</span>`;
+      } else if (award.name === 'BRHL Cup') {
+        const champ = seasonChampion(awardsSeason);
+        if (champ) winnerHtml = `<span class="award-winner">${dot(champ)}${E(champ.name)}</span>`;
+      } else if (leader) {
+        winnerHtml = `<span class="award-leader">Current leader: <b>${leader}</b></span>`;
+      }
+
+      return `
+        <div class="award-card ${featured ? 'featured' : ''}">
+          <div class="award-icon">${featured ? '&#127942;' : '&#9733;'}</div>
+          <div>
+            <h3>${E(award.name)}</h3>
+            <p>${E(award.about)}</p>
+            ${winnerHtml}
+          </div>
+        </div>
+      `;
+    };
+
+    return sec(
+      awardsSeason + ' Awards',
+      picker +
+      `<div class="award-grid">
+        ${card(AWARD_LIST[0], true)}
+        ${AWARD_LIST.slice(1).map((a) => card(a, false)).join('')}
+      </div>`
+    );
+  },
+
+  // ----- Draft -----
+  draft() {
+    const order = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
+
+    const teamName = (id) =>
+      D.teams.find((t) => t.id === id)?.name || id.toUpperCase();
+
+    // Original pick owner -> current pick owner
+    const pickOwners = {
+      'S1-2-nyr': 'min',
+      'S1-4-min': 'nyr',
+      'S1-5-nyr': 'min',
+      'S2-1-min': 'nyr',
+      'S2-3-nyr': 'min'
+    };
+
+    const renderPick = (seasonKey, round, originalTeam, number) => {
+      const owner =
+        pickOwners[`${seasonKey}-${round}-${originalTeam}`] || originalTeam;
+
+      const via = owner !== originalTeam
+        ? ` <small>via (${originalTeam.toUpperCase()})</small>`
+        : '';
+
+      return `
+        <div class="draft-pick">
+          <span class="draft-pick-number">${number}</span>
+          <span>${E(teamName(owner))}${via}</span>
+        </div>
+      `;
+    };
+
+    const renderRound = (round, teams) => `
+      <section class="draft-round">
+        <h3>Round ${round}</h3>
+        <div class="draft-order-list">
+          ${teams.map((team, i) =>
+            renderPick('S1', round, team, (round - 1) * 6 + i + 1)
+          ).join('')}
+        </div>
+      </section>
+    `;
+
+    return `
+      <div class="box draft-page">
+        <h2>Season 1 Draft</h2>
+        <p>Snake Draft Format</p>
+
+        ${renderRound(1, order)}
+        ${renderRound(2, [...order].reverse())}
+        ${renderRound(3, order)}
+        ${renderRound(4, [...order].reverse())}
+        ${renderRound(5, order)}
+
+        <section class="draft-round">
+          <h3>Season 2 Traded Picks</h3>
+          <div class="draft-order-list">
+            ${renderPick('S2', 1, 'min', 'S2 1st')}
+            ${renderPick('S2', 3, 'nyr', 'S2 3rd')}
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  // ----- History -----
+  history() {
+    const tabs = [
+      ['championships', 'Championships'],
+      ['seasons', 'Seasons'],
+      ['leaders', 'All-Time Leaders'],
+      ['records', 'Records']
+    ];
+
+    const body = {
+      championships: renderChampionships,
+      seasons: renderSeasonsHistory,
+      leaders: renderAllTimeLeaders,
+      records: renderRecords
+    }[historyTab] || renderChampionships;
+
+    return sec('League History', `
+      <div class="stats-view-tabs">
+        ${tabs.map(([id, label]) => `
+          <button type="button" data-history-tab="${id}"
+            class="${historyTab === id ? 'active' : ''}">${label}</button>`).join('')}
+      </div>
+      ${body()}
+    `);
+  },
+
+  search: () => sec('Search results', `<div id="found">${found()}</div>`),
 
   // Player comparison
   compare() {
@@ -466,7 +1147,7 @@ const pages = {
     const s1 = getStats(p1);
     const s2 = getStats(p2);
 
-    const bothGoalies = p1?.pos === 'G' && p2?.pos === 'G';
+    const bothGoalies = !!(p1 && p2 && isGoalie(p1) && isGoalie(p2));
 
     const visibleStats = stats.filter((stat) => {
       if (stat.category === 'goalie' && !bothGoalies) return false;
@@ -542,7 +1223,7 @@ const pages = {
               <option value="physical" ${compareStats === 'physical' ? 'selected' : ''}>
                 Physical
               </option>
-              ${p1?.pos === 'G' && p2?.pos === 'G' ? `
+              ${bothGoalies ? `
                 <option value="goalie" ${compareStats === 'goalie' ? 'selected' : ''}>
                   Goaltending
                 </option>
@@ -584,188 +1265,10 @@ const pages = {
     `);
   },
 
-  // Connects the navigation page name to compare()
+
+  // Connects the navigation page name to the comparison page
   'compare-players'() {
-    return pages.compare();
-  },
-
-  'free-agency'() {
-    const eligible = D.players.filter(
-      (p) => p.status === 'FA/Draft Eligible'
-    );
-
-    const draftees = D.players.filter(
-      (p) => p.status === 'Draftee' || p.tier === 'Draftee'
-    );
-
-    const rows = (players) => players
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((p) => [
-        `<a href="#player"
-          data-player-profile="${E(p.robloxUsername || p.name)}">
-          ${E(p.name)}
-        </a>`,
-        E(p.positions?.join(', ') || p.pos),
-        p.team ? tn(p.team, 'abbr') : 'Unassigned'
-      ]);
-
-    return (
-      sec('Free Agency', '<p>Available players and draft-eligible applicants.</p>') +
-      sec('Free Agents', table(
-        ['Player', 'Position', 'Team'],
-        rows(eligible)
-      )) +
-      sec('Draftees', table(
-        ['Player', 'Position', 'Team'],
-        rows(draftees)
-      ))
-    );
-  },
-
-  draft: () => {
-    const order = [
-      'ats',
-      'chi',
-      'phi',
-      'nyr',
-      'fla',
-      'min',
-    ];
-
-    const teamName = (id) =>
-      D.teams.find((t) => t.id === id)?.name || id;
-
-    const renderRound = (number, picks) => `
-      <section class="draft-round">
-        <h3>Round ${number}</h3>
-
-        <div class="draft-lottery-list">
-          ${picks.map((team, i) => `
-            <div class="draft-pick">
-              <span class="draft-pick-number">${(number - 1) * 6 + i + 1}</span>
-              <span>${E(teamName(team))}</span>
-            </div>
-          `).join('')}
-        </div>
-      </section>
-    `;
-
-    return `
-      <div class="box draft-page">
-        <h2>Season 1 Draft</h2>
-        <p>Snake Draft Format</p>
-
-        ${renderRound(1, order)}
-        ${renderRound(2, [...order].reverse())}
-        ${renderRound(3, order)}
-        ${renderRound(4, [...order].reverse())}
-        ${renderRound(5, order)}
-      </div>
-    `;
-  },
-
-  trades: () =>
-    sec(
-      'Trades',
-      list(D.trades, (x) =>
-        `<p><small>${E(x.date)}</small><br>${E(x.details)}</p>`
-      ),
-    ),
-
-  history() {
-    const rows = HISTORY.map((x) => [E(x.season), E(x.champion), E(x.note)]);
-    return sec('Champions', table(['Season', 'Champion', 'Note'], rows)) + allTime();
-  },
-
-  awards() {
-    const rows = D.awards.map((x) => [E(x.award), E(x.winner)]);
-    return sec(season + ' Awards', table(['Award', 'Winner'], rows));
-  },
-
-  search: () => sec('Search results', `<div id="found">${found()}</div>`),
-
-  ratings() {
-    const players = D.players.filter((p) => {
-      const isGoalie = p.pos === 'G';
-
-      return ratingsPlayerType === 'goalies'
-        ? isGoalie
-        : !isGoalie;
-    });
-
-    const rows = [...players]
-      .sort((a, b) => (+b.ovr || 70) - (+a.ovr || 70))
-      .map((p) => [
-        E(p.name),
-        tn(p.team, 'abbr'),
-        E(p.pos),
-        +p.ovr || 70,
-      ]);
-
-    const average = players.length
-      ? (
-          players.reduce((sum, p) => sum + (+p.ovr || 70), 0) /
-          players.length
-        ).toFixed(1)
-      : '0.0';
-
-    // Calculate each team's average OVR
-    const teamRows = D.teams
-      .map((t) => {
-        const players = D.players.filter((p) => p.team === t.id);
-
-        const average = players.length
-          ? players.reduce((sum, p) => sum + (+p.ovr || 70), 0) / players.length
-          : null;
-
-        return {
-          name: t.name,
-          id: t.id,
-          count: players.length,
-          average
-        };
-      })
-      .sort((a, b) => (b.average ?? -1) - (a.average ?? -1))
-      .map((t) => [
-        E(t.name),
-        t.count,
-        t.average === null ? '-' : t.average.toFixed(1)
-      ]);
-
-    return sec('Player Ratings', `
-      <div class="ratings-page">
-
-        <div class="ratings-summary">
-          <div class="ratings-average">
-            <span>LEAGUE AVERAGE</span>
-            <strong>${average}</strong>
-            <small>OVERALL RATING</small>
-          </div>
-        </div>
-
-        <div class="ratings-tabs">
-          <button
-            class="${ratingsPlayerType === 'forwards' ? 'active' : ''}"
-            data-ratings-type="forwards">
-            Forwards
-          </button>
-
-          <button
-            class="${ratingsPlayerType === 'goalies' ? 'active' : ''}"
-            data-ratings-type="goalies">
-            Goalies
-          </button>
-        </div>
-
-        <div class="ratings-table">
-          ${table(['Player', 'Team', 'Position', 'OVR'], rows)}
-        </div>
-
-      </div>
-    `) + sec(
-      'Team Average OVR',
-      table(['Team', 'Players', 'Average OVR'], teamRows)
-    );
+    return this.compare();
   },
 
   player() {
@@ -778,13 +1281,13 @@ const pages = {
     }
 
     const t = team(p.team);
-    const isGoalie = p.pos === 'G';
+    const goalie = isGoalie(p);
 
     const avatar = p.robloxUsername
       ? `/api/roblox-avatar?username=${encodeURIComponent(p.robloxUsername)}`
       : '';
 
-    const stats = isGoalie
+    const stats = goalie
       ? [
           ['GP', +p.gp || 0],
           ['W', +p.w || 0],
@@ -844,7 +1347,7 @@ const pages = {
       });
     });
 
-    const careerStats = isGoalie
+    const careerStats = goalie
       ? [
           ['GP', careerTotals.gp],
           ['W', careerTotals.w],
@@ -999,3 +1502,57 @@ const pages = {
     `);
   },
 };
+
+// ============================================
+// Page events (stats, transactions, awards, history)
+// ============================================
+
+document.addEventListener('click', (e) => {
+  const set = (el, attr, fn) => {
+    const target = e.target.closest(`[${attr}]`);
+    if (!target) return false;
+    fn(target.getAttribute(attr));
+    render();
+    return true;
+  };
+
+  set(e.target, 'data-stats-view', (v) => { statsView = v; }) ||
+  set(e.target, 'data-stats-type', (v) => { statsPlayerType = v; }) ||
+  set(e.target, 'data-ratings-tab', (v) => { ratingsTab = v; }) ||
+  set(e.target, 'data-tx-view', (v) => { txView = v; }) ||
+  set(e.target, 'data-tx-tab', (v) => { txTab = v; }) ||
+  set(e.target, 'data-fa-tab', (v) => { faTab = v; }) ||
+  set(e.target, 'data-history-tab', (v) => { historyTab = v; });
+});
+
+document.addEventListener('change', (e) => {
+  const handlers = {
+    'stats-mode': (v) => { statsMode = v; },
+    'stats-team': (v) => { statsTeamFilter = v; },
+    'tx-team': (v) => { txTeam = v; },
+    'tx-season': (v) => { txSeason = v; },
+    'awards-season': (v) => { awardsSeason = v; },
+    'records-mode': (v) => { recordsMode = v; }
+  };
+
+  if (handlers[e.target.id]) {
+    handlers[e.target.id](e.target.value);
+    render();
+  }
+});
+
+// Typing in the username search keeps the cursor in the box
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'stats-search') return;
+
+  statsSearch = e.target.value;
+  const position = e.target.selectionStart;
+
+  render();
+
+  const box = $('#stats-search');
+  if (box) {
+    box.focus();
+    box.setSelectionRange(position, position);
+  }
+});

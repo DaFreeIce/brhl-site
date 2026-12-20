@@ -1,71 +1,41 @@
 
 // ============================================
-// Teams Page: Overview, Roster, Stats,
+// Teams page: Overview, Roster, Stats,
 // Schedule, and History
 // ============================================
+// Pick a team from the dropdown (or the Teams menu) and the whole page
+// shows only that team. To see another team, pick it from the dropdown.
+
+const TEAM_KEY = 'brhl-team';
 
 let selectedTeam = null;
-window.selectedTeam = null;
+try {
+  selectedTeam = localStorage.getItem(TEAM_KEY) || null;
+} catch (error) {
+  selectedTeam = null;
+}
+
 let selectedTeamTab = 'overview';
 let selectedTeamStatsSeason = 'regular';
-let selectedTeamStatsPosition = 'forwards';
+
+const selectTeam = (id) => {
+  selectedTeam = id;
+  selectedTeamTab = 'overview';
+
+  try {
+    localStorage.setItem(TEAM_KEY, id);
+  } catch (error) {
+    // Private browsing: the choice just will not be remembered
+  }
+};
 
 const getTeamGames = (teamId) =>
-  D.games.filter((g) => g.home === teamId || g.away === teamId);
+  byDate().filter((g) => g.home === teamId || g.away === teamId);
 
 const getTeamPlayers = (teamId) =>
   D.players.filter((p) => p.team === teamId);
 
-const isGoalie = (p) =>
-  String(p.pos || '').split(/[\/,\s]+/).some(
-    (position) => ['g', 'goalie'].includes(position.toLowerCase())
-  );
-
 const getPlayerPoints = (p) => (+p.g || 0) + (+p.a || 0);
-
-const getTeamRecord = (teamId) => {
-  const games = getTeamGames(teamId).filter(final);
-
-  let w = 0, l = 0, otl = 0, gf = 0, ga = 0, pts = 0;
-
-  games.forEach((g) => {
-    const home = g.home === teamId;
-    const scored = +(home ? g.hs : g.as) || 0;
-    const allowed = +(home ? g.as : g.hs) || 0;
-
-    gf += scored;
-    ga += allowed;
-
-    if (scored > allowed) {
-      w++;
-      pts += 2;
-    } else if (g.status === 'Final OT') {
-      otl++;
-      pts++;
-    } else {
-      l++;
-    }
-  });
-
-  return {
-    gp: games.length,
-    w, l, otl, pts, gf, ga,
-    diff: gf - ga
-  };
-};
-
-const getTeamRank = (teamId) => {
-  const standings = D.teams.map((t) => ({
-    id: t.id,
-    ...getTeamRecord(t.id)
-  })).sort((a, b) =>
-    b.pts - a.pts ||
-    b.w - a.w ||
-    b.diff - a.diff
-  );
-
-  return standings.findIndex((t) => t.id === teamId) + 1;
-};
 
 const getGameOpponent = (g, teamId) =>
   team(g.home === teamId ? g.away : g.home);
@@ -75,7 +45,7 @@ const getGameScore = (g, teamId) => {
   const scored = home ? g.hs : g.as;
   const allowed = home ? g.as : g.hs;
 
-  return `${scored} - ${allowed}`;
+  return `${scored}-${allowed}`;
 };
 
 const getGameResult = (g, teamId) => {
@@ -84,44 +54,21 @@ const getGameResult = (g, teamId) => {
   const allowed = +(home ? g.as : g.hs);
 
   if (scored > allowed) return 'W';
-  if (scored < allowed) return 'L';
-  return 'T';
+
+  // A loss in overtime or a shootout is an OTL
+  return g.status === 'Final OT' || g.status === 'Final SO' ? 'OTL' : 'L';
 };
 
-const teamGameCard = (g, teamId) => {
-  const opponent = getGameOpponent(g, teamId);
-  const isHome = g.home === teamId;
-  const completed = final(g);
-  const result = completed ? getGameResult(g, teamId) : '';
+const resultText = (g, teamId) =>
+  `${getGameResult(g, teamId)} ${getGameScore(g, teamId)}` +
+  (g.status === 'Final OT' ? ' (OT)' : g.status === 'Final SO' ? ' (SO)' : '');
 
-  return `
-    <div class="team-game-card">
-      <div class="team-game-opponent">
-        ${dot(opponent)}
-        <div>
-          <b>${E(opponent.abbr)}</b>
-          <small>${isHome ? 'Home' : 'Away'}</small>
-        </div>
-      </div>
-
-      <div class="team-game-info">
-        <span>${E(g.date)}</span>
-        ${
-          completed
-            ? `<b class="game-result ${result.toLowerCase()}">
-                 ${result} ${E(getGameScore(g, teamId))}
-                 ${g.status === 'Final OT' ? ' (OT)' : ''}
-               </b>`
-            : '<span class="game-scheduled">Upcoming</span>'
-        }
-      </div>
-    </div>
-  `;
-};
+// ----- Banner and summary -----
 
 const teamBanner = (current) => {
-  const record = getTeamRecord(current.id);
+  const r = teamRecord(current);
   const rank = getTeamRank(current.id);
+  const record = `${r.w}-${r.l}-${r.otl}`;
 
   return `
     <div class="team-banner"
@@ -136,42 +83,62 @@ const teamBanner = (current) => {
         <div>
           <span class="team-banner-abbr">${E(current.abbr)}</span>
           <h1>${E(current.name)}</h1>
-          <p>BRHL · ${E(season)}</p>
+          <p>BRHL &middot; ${E(season)}</p>
         </div>
       </div>
 
       <div class="team-banner-record">
-        <div>
-          <b>${record.w}-${record.l}-${record.otl}</b>
-          <small>RECORD</small>
-        </div>
-        <div>
-          <b>#${rank}</b>
-          <small>RANK</small>
-        </div>
-        <div>
-          <b>${record.pts}</b>
-          <small>POINTS</small>
-        </div>
+        <div><b>${record}</b><small>RECORD</small></div>
+        <div><b>${E(ordinal(rank))}</b><small>STANDING</small></div>
+        <div><b>${r.p}</b><small>POINTS</small></div>
       </div>
     </div>
 
     <div class="team-summary-stats">
-      <div><b>${record.gp}</b><small>GP</small></div>
-      <div><b>${record.w}</b><small>W</small></div>
-      <div><b>${record.l}</b><small>L</small></div>
-      <div><b>${record.otl}</b><small>OTL</small></div>
-      <div><b>${record.gf}</b><small>GF</small></div>
-      <div><b>${record.ga}</b><small>GA</small></div>
-      <div><b>${record.diff > 0 ? '+' : ''}${record.diff}</b><small>DIFF</small></div>
+      <div><b>${record}</b><small>RECORD</small></div>
+      <div><b>${E(ordinal(rank))}</b><small>STANDING</small></div>
+      <div><b>${r.p}</b><small>POINTS</small></div>
+      <div><b>${r.gf}</b><small>GOALS FOR</small></div>
+      <div><b>${r.ga}</b><small>GOALS AGAINST</small></div>
+      <div><b>${signed(r.diff)}</b><small>GOAL DIFF</small></div>
     </div>
+  `;
+};
+
+// ----- Overview -----
+
+const teamGameCard = (g, teamId) => {
+  const opponent = getGameOpponent(g, teamId);
+  const isHome = g.home === teamId;
+  const completed = final(g);
+  const result = completed ? getGameResult(g, teamId) : '';
+
+  return `
+    <a class="team-game-card" href="${gameHref(g)}" title="Open game details">
+      <div class="team-game-opponent">
+        ${dot(opponent)}
+        <div>
+          <b>${isHome ? 'vs' : '@'} ${E(opponent.abbr)}</b>
+          <small>${isHome ? 'Home' : 'Away'}</small>
+        </div>
+      </div>
+
+      <div class="team-game-info">
+        <span>${E(fmtDate(g.date, { month: 'short', day: 'numeric' }))}${completed ? '' : ' &middot; ' + E(g.time || 'TBD')}</span>
+        ${
+          completed
+            ? `<b class="game-result ${result.toLowerCase()}">${E(resultText(g, teamId))}</b>`
+            : '<span class="game-scheduled">Upcoming</span>'
+        }
+      </div>
+    </a>
   `;
 };
 
 const renderTeamOverview = (current) => {
   const games = getTeamGames(current.id);
-  const recent = games.filter(final).slice(-3).reverse();
-  const upcoming = games.filter((g) => !final(g)).slice(0, 3);
+  const recent = games.filter(final).slice(-5).reverse();
+  const upcoming = games.filter((g) => !final(g)).slice(0, 5);
 
   return `
     <div class="team-overview-grid">
@@ -196,24 +163,21 @@ const renderTeamOverview = (current) => {
   `;
 };
 
-const renderTeamRoster = (current) => {
+// ----- Roster -----
+
+const rosterGroups = (current) => {
   const players = getTeamPlayers(current.id);
 
-  const forwards = players.filter((p) =>
-    !isGoalie(p) &&
-    String(p.pos || '').toLowerCase().split(/[\/,\s]+/).some(
-      (position) => ['f', 'forward', 'center', 'winger', 'w'].includes(position)
-    )
-  );
+  return {
+    F: players.filter((p) => primaryGroup(p) === 'F'),
+    D: players.filter((p) => primaryGroup(p) === 'D'),
+    G: players.filter((p) => primaryGroup(p) === 'G'),
+    other: players.filter((p) => !primaryGroup(p))
+  };
+};
 
-  const defensemen = players.filter((p) =>
-    !isGoalie(p) &&
-    String(p.pos || '').toLowerCase().split(/[\/,\s]+/).some(
-      (position) => ['d', 'defenseman', 'defense'].includes(position)
-    )
-  );
-
-  const goalies = players.filter(isGoalie);
+const renderTeamRoster = (current) => {
+  const groups = rosterGroups(current);
 
   const renderCards = (list) => list.length
     ? list.map((p) => {
@@ -259,7 +223,7 @@ const renderTeamRoster = (current) => {
               </div>
 
               <div class="player-card-name">
-                <h3>${E(p.name)}</h3>
+                <h3>${playerLink(p)}</h3>
                 <span>${E(p.pos || 'Position TBD')}</span>
               </div>
 
@@ -269,7 +233,7 @@ const renderTeamRoster = (current) => {
             <div class="player-card-details">
               <span>${E(p.role || 'Player')}</span>
               <span>${E(p.tier || 'Unranked')}</span>
-              <span>Active</span>
+              <span class="status-active">Active</span>
             </div>
 
             <div class="player-card-stats">${stats}</div>
@@ -282,171 +246,149 @@ const renderTeamRoster = (current) => {
     <section class="team-roster-section">
       <div class="team-roster-heading">
         <h2>${title}</h2>
-        <p>${list.length} players</p>
+        <p>${list.length} ${list.length === 1 ? 'player' : 'players'}</p>
       </div>
       <div class="player-card-grid">${renderCards(list)}</div>
     </section>
   `;
 
   return `
-    ${section('Forwards', forwards)}
-    ${section('Defensemen', defensemen)}
-    ${section('Goalies', goalies)}
+    ${section('Forwards', groups.F)}
+    ${section('Defensemen', groups.D)}
+    ${section('Goalies', groups.G)}
+    ${groups.other.length ? section('Unassigned Position', groups.other) : ''}
   `;
 };
 
-
+// ----- Stats -----
 
 const renderTeamStats = (current) => {
-  const players = getTeamPlayers(current.id);
   const isPlayoffs = selectedTeamStatsSeason === 'playoffs';
+  const mode = isPlayoffs ? 'playoffs' : 'regular';
+  const groups = rosterGroups(current);
 
-  const getStats = (p) =>
-    isPlayoffs ? (p.playoffStats || {}) : p;
+  // In the playoffs only players who have played are listed
+  const played = (list) =>
+    isPlayoffs ? list.filter((p) => (+statsFor(p, mode).gp || 0) > 0) : list;
 
-  const positions = (p) =>
-    String(p.pos || '').toLowerCase().split(/[\/,\s]+/);
+  const skaterTable = (list) => {
+    const rows = [...played(list)]
+      .map((p) => ({ p, s: statsFor(p, mode) }))
+      .sort((a, b) => getPlayerPoints(b.s) - getPlayerPoints(a.s))
+      .map(({ p, s }) => {
+        const shots = +s.sog || 0;
+        const goals = +s.g || 0;
 
-  const forwards = players.filter((p) =>
-    !isGoalie(p) &&
-    positions(p).some((pos) =>
-      ['f', 'forward', 'center', 'winger', 'w', 'c'].includes(pos)
-    )
-  );
+        return [
+          playerLink(p),
+          +s.gp || 0,
+          goals,
+          +s.a || 0,
+          getPlayerPoints(s),
+          +s.plusMinus || 0,
+          +s.pim || 0,
+          +s.ppg || 0,
+          shots,
+          shots ? ((goals / shots) * 100).toFixed(1) + '%' : '-',
+          s.hits ?? '-',
+          toiPerGame(s)
+        ];
+      });
 
-  const defensemen = players.filter((p) =>
-    !isGoalie(p) &&
-    positions(p).some((pos) =>
-      ['d', 'defenseman', 'defense'].includes(pos)
-    )
-  );
+    return rows.length
+      ? `<div class="table-scroll">${table(
+          ['Player', 'GP', 'G', 'A', 'PTS', '+/-', 'PIM', 'PPG', 'S', 'S%', 'HITS', 'TOI'],
+          rows
+        )}</div>`
+      : '<p>No statistics to show yet.</p>';
+  };
 
-  const goalies = players.filter(isGoalie);
+  const goalieTable = (list) => {
+    const rows = [...played(list)].map((p) => {
+      const s = statsFor(p, mode);
+      const saves = +s.sv || 0;
+      const shots = +s.sa || 0;
+      const minutes = +s.minutesPlayed || 0;
+      const against = +s.ga || 0;
 
-  const selectedPlayers = {
-    forwards,
-    defensemen,
-    goalies
-  }[selectedTeamStatsPosition] || [];
+      return [
+        playerLink(p),
+        +s.gp || 0,
+        +s.w || 0,
+        +s.l || 0,
+        +s.otl || 0,
+        saves,
+        shots,
+        minutes ? ((against * 60) / minutes).toFixed(2) : '-',
+        shots ? (saves / shots).toFixed(3) : '-',
+        +s.so || 0,
+        against
+      ];
+    });
 
-  const isGoalieStats = selectedTeamStatsPosition === 'goalies';
-
-  const hasStats = selectedPlayers.some((p) => {
-    const stats = getStats(p);
-    return (+stats.gp || 0) > 0;
-  });
-
-  const headers = isGoalieStats
-    ? ['Player', 'GP', 'W', 'L', 'OTL', 'SV', 'SA', 'SV%', 'GA', 'SO']
-    : ['Player', 'GP', 'G', 'A', 'PTS', 'PPG', '+/-', 'PIM', 'SOG'];
-
-  const rows = selectedPlayers
-    .filter((p) => !isPlayoffs || (+getStats(p).gp || 0) > 0)
-    .map((p) => {
-      const s = getStats(p);
-
-      if (isGoalieStats) {
-        const sv = +s.sv || 0;
-        const sa = +s.sa || 0;
-        const savePercentage = sa > 0
-          ? (sv / sa).toFixed(3)
-          : '-';
-
-        return `
-          <tr>
-            <td>${E(p.name)}</td>
-            <td>${+s.gp || 0}</td>
-            <td>${+s.w || 0}</td>
-            <td>${+s.l || 0}</td>
-            <td>${+s.otl || 0}</td>
-            <td>${sv}</td>
-            <td>${sa}</td>
-            <td>${savePercentage}</td>
-            <td>${+s.ga || 0}</td>
-            <td>${+s.so || 0}</td>
-          </tr>
-        `;
-      }
-
-      return `
-        <tr>
-          <td>${E(p.name)}</td>
-          <td>${+s.gp || 0}</td>
-          <td>${+s.g || 0}</td>
-          <td>${+s.a || 0}</td>
-          <td>${getPlayerPoints(s)}</td>
-          <td>${+s.ppg || 0}</td>
-          <td>${+s.plusMinus || 0}</td>
-          <td>${+s.pim || 0}</td>
-          <td>${+s.sog || 0}</td>
-        </tr>
-      `;
-    }).join('');
+    return rows.length
+      ? `<div class="table-scroll">${table(
+          ['Player', 'GP', 'W', 'L', 'OTL', 'SV', 'SA', 'GAA', 'SV%', 'SO', 'GA'],
+          rows
+        )}</div>`
+      : '<p>No statistics to show yet.</p>';
+  };
 
   return `
     <section class="team-content-section">
-      <h2>Team Statistics</h2>
+      <div class="team-stats-header">
+        <h2>Team Statistics</h2>
 
-      <div class="team-stats-controls">
         <label>
           Season
           <select id="team-stats-season">
-            <option value="regular" ${!isPlayoffs ? 'selected' : ''}>
-              Regular Season
-            </option>
-            <option value="playoffs" ${isPlayoffs ? 'selected' : ''}>
-              Playoffs
-            </option>
-          </select>
-        </label>
-
-        <label>
-          Position
-          <select id="team-stats-position">
-            <option value="forwards" ${selectedTeamStatsPosition === 'forwards' ? 'selected' : ''}>
-              Forwards
-            </option>
-            <option value="defensemen" ${selectedTeamStatsPosition === 'defensemen' ? 'selected' : ''}>
-              Defensemen
-            </option>
-            <option value="goalies" ${selectedTeamStatsPosition === 'goalies' ? 'selected' : ''}>
-              Goalies
-            </option>
+            <option value="regular" ${!isPlayoffs ? 'selected' : ''}>Regular Season</option>
+            <option value="playoffs" ${isPlayoffs ? 'selected' : ''}>Playoffs</option>
           </select>
         </label>
       </div>
 
-      <div class="table-scroll">
-        ${
-          !hasStats && isPlayoffs
-            ? '<p>No playoff statistics available yet.</p>'
-            : `
-              <table>
-                <thead>
-                  <tr>
-                    ${headers.map((h) => `<th>${h}</th>`).join('')}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${
-                    rows ||
-                    `<tr><td colspan="${headers.length}">No player statistics available.</td></tr>`
-                  }
-                </tbody>
-              </table>
-            `
-        }
-      </div>
+      <h3 class="team-stats-category">Forwards</h3>
+      ${skaterTable(groups.F)}
+
+      <h3 class="team-stats-category">Defensemen</h3>
+      ${skaterTable(groups.D)}
+
+      <h3 class="team-stats-category">Goalies</h3>
+      ${goalieTable(groups.G)}
     </section>
   `;
 };
 
-
+// ----- Schedule -----
 
 const renderTeamSchedule = (current) => {
-  const games = [...getTeamGames(current.id)].sort((a, b) =>
-    String(a.date).localeCompare(String(b.date))
-  );
+  const games = getTeamGames(current.id);
+
+  const rows = games.map((g) => {
+    const away = g.away === current.id;
+    const opponent = getGameOpponent(g, current.id);
+    const done = final(g);
+    const result = done ? getGameResult(g, current.id) : '';
+
+    return `
+      <tr class="clickable-row" data-open-game="${E(g.id)}">
+        <td>${g.date ? E(fmtDate(g.date, { weekday: 'short', month: 'short', day: 'numeric' })) : 'Date TBD'}</td>
+        <td>
+          <a href="${gameHref(g)}">
+            <span class="at-marker">${away ? '@' : 'vs'}</span>
+            ${dot(opponent)}${E(opponent.name)}
+          </a>
+        </td>
+        <td>${E(g.time || 'TBD')}</td>
+        <td>
+          ${done
+            ? `<b class="game-result ${result.toLowerCase()}">${E(resultText(g, current.id))}</b>`
+            : '<span class="game-upcoming">Upcoming</span>'}
+        </td>
+      </tr>
+    `;
+  }).join('');
 
   return `
     <section class="team-content-section">
@@ -462,79 +404,148 @@ const renderTeamSchedule = (current) => {
               <th>Result</th>
             </tr>
           </thead>
-
           <tbody>
-            ${
-              games.map((g) => {
-                const home = g.home === current.id;
-                const opponent = getGameOpponent(g, current.id);
-
-                const result = final(g)
-                  ? `${getGameResult(g, current.id)} ${getGameScore(g, current.id)}${g.status === 'Final OT' ? ' (OT)' : ''}`
-                  : 'Upcoming';
-
-                return `
-                  <tr>
-                    <td>${E(g.date)}</td>
-                    <td>
-                      ${home ? '' : '@ '}
-                      ${dot(opponent)}
-                      ${E(opponent.abbr)}
-                    </td>
-                    <td>${E(g.time || 'TBD')}</td>
-                    <td>
-                      <span class="${final(g) ? 'game-final' : 'game-upcoming'}">
-                        ${E(result)}
-                      </span>
-                    </td>
-                  </tr>
-                `;
-              }).join('') ||
-              '<tr><td colspan="4">No games scheduled.</td></tr>'
-            }
+            ${rows || '<tr><td colspan="4">No games scheduled.</td></tr>'}
           </tbody>
         </table>
       </div>
+      <small class="schedule-legend">@ = away game &nbsp;&middot;&nbsp; vs = home game</small>
     </section>
   `;
 };
 
-const renderTeamHistory = (current) => {
-  const transactions = (D.transactions || []).filter((t) =>
-    t.team === current.id ||
-    t.from === current.id ||
-    t.to === current.id
-  );
+// ----- History: rivalries, transactions, timeline -----
 
-  const rivalries = (current.rivalries || []);
+const teamTransactions = (current) =>
+  (D.transactions || [])
+    .filter((t) =>
+      t.team === current.id ||
+      t.fromTeam === current.id ||
+      t.toTeam === current.id
+    )
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+const renderTeamRivalries = (current) => {
+  const designated = current.rivalries || [];
+
+  const rows = D.teams
+    .filter((t) => t.id !== current.id)
+    .map((opp) => {
+      const games = D.games.filter((g) =>
+        final(g) &&
+        ((g.home === current.id && g.away === opp.id) ||
+         (g.away === current.id && g.home === opp.id))
+      );
+
+      let w = 0, l = 0, otl = 0, gf = 0, ga = 0;
+
+      games.forEach((g) => {
+        const result = getGameResult(g, current.id);
+        const home = g.home === current.id;
+
+        gf += +(home ? g.hs : g.as) || 0;
+        ga += +(home ? g.as : g.hs) || 0;
+
+        if (result === 'W') w++;
+        else if (result === 'OTL') otl++;
+        else l++;
+      });
+
+      return { opp, games: games.length, w, l, otl, gf, ga, rival: designated.includes(opp.id) };
+    })
+    .sort((a, b) => Number(b.rival) - Number(a.rival) || b.games - a.games || a.opp.name.localeCompare(b.opp.name));
+
+  return rows.map((r) => `
+    <div class="rivalry-row ${r.rival ? 'designated' : ''}">
+      <div class="rivalry-team">
+        ${dot(r.opp)}
+        <div>
+          <b>${E(r.opp.name)}</b>
+          <small>${r.rival ? 'Rival' : r.games ? 'Opponent' : 'Not yet played'}</small>
+        </div>
+      </div>
+      <div class="rivalry-record">
+        <b>${r.w}-${r.l}-${r.otl}</b>
+        <small>${r.games ? `${r.gf} GF &middot; ${r.ga} GA` : 'No games yet'}</small>
+      </div>
+    </div>
+  `).join('') || '<p>No other teams yet.</p>';
+};
+
+const renderTeamTimeline = (current) => {
+  const events = [
+    ...teamTransactions(current).map((t) => ({
+      date: t.date,
+      kind: 'transaction',
+      title: t.type || 'Transaction',
+      text: t.details || ''
+    })),
+    ...getTeamGames(current.id).filter(final).map((g) => {
+      const opponent = getGameOpponent(g, current.id);
+      const home = g.home === current.id;
+
+      return {
+        date: g.date,
+        kind: 'game',
+        title: `${getGameResult(g, current.id) === 'W' ? 'Win' : 'Loss'} ${home ? 'vs' : '@'} ${opponent.name}`,
+        text: resultText(g, current.id),
+        href: gameHref(g)
+      };
+    })
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  if (!events.length) {
+    return '<p>Team history will appear here as seasons and events are recorded.</p>';
+  }
+
+  return `
+    <ol class="timeline">
+      ${events.map((x) => `
+        <li class="timeline-item ${x.kind}">
+          <span class="timeline-date">${E(x.date ? fmtDate(x.date, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBD')}</span>
+          <div>
+            <b>${x.href ? `<a href="${x.href}">${E(x.title)}</a>` : E(x.title)}</b>
+            <p>${E(x.text)}</p>
+          </div>
+        </li>
+      `).join('')}
+    </ol>
+  `;
+};
+
+const renderTeamHistory = (current) => {
+  const transactions = teamTransactions(current);
 
   return `
     <div class="team-overview-grid">
       <section class="team-content-section">
         <h2>Rivalries</h2>
-        ${
-          rivalries.length
-            ? rivalries.map((id) => `<p>${E(team(id).name)}</p>`).join('')
-            : '<p>No rivalries recorded yet.</p>'
-        }
+        ${renderTeamRivalries(current)}
       </section>
 
       <section class="team-content-section">
         <h2>Transactions</h2>
         ${
           transactions.length
-            ? transactions.map((t) => `<p>${E(t.date || '')} · ${E(t.details || t.type || 'Transaction')}</p>`).join('')
+            ? transactions.map((t) => `
+                <div class="feed-item">
+                  <b>${E(t.type || 'Transaction')}</b>
+                  <small>${E(t.date ? fmtDate(t.date, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBD')}</small>
+                  <p>${E(t.details || '')}</p>
+                </div>`).join('')
             : '<p>No team transactions recorded yet.</p>'
         }
       </section>
     </div>
 
     <section class="team-content-section">
-      <h2>Team Timeline</h2>
-      <p>Team history will appear here as seasons and events are recorded.</p>
+      <h2>Timeline</h2>
+      ${renderTeamTimeline(current)}
     </section>
   `;
 };
+
+// ----- The page -----
 
 pages.teams = () => {
   if (!D.teams.length) return '<p>No teams available.</p>';
@@ -599,8 +610,7 @@ pages.teams = () => {
 
 document.addEventListener('change', (e) => {
   if (e.target.id === 'team-selector') {
-    selectedTeam = e.target.value;
-    selectedTeamTab = 'overview';
+    selectTeam(e.target.value);
     render();
   }
 
@@ -608,17 +618,22 @@ document.addEventListener('change', (e) => {
     selectedTeamStatsSeason = e.target.value;
     render();
   }
-
-  if (e.target.id === 'team-stats-position') {
-    selectedTeamStatsPosition = e.target.value;
-    render();
-  }
 });
 
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-team-tab]');
-  if (!tab) return;
 
-  selectedTeamTab = tab.dataset.teamTab;
-  render();
+  if (tab) {
+    selectedTeamTab = tab.dataset.teamTab;
+    render();
+    return;
+  }
+
+  // Whole schedule row opens the game
+  const row = e.target.closest('[data-open-game]');
+
+  if (row && !e.target.closest('a')) {
+    const g = D.games.find((x) => x.id === row.dataset.openGame);
+    if (g) location.hash = gameHref(g).slice(1);
+  }
 });

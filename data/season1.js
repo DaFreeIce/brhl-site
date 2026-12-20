@@ -66,6 +66,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'G',
       positions: ['G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -75,6 +76,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -84,6 +86,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'G',
       positions: ['G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -93,6 +96,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -102,6 +106,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -111,6 +116,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -120,6 +126,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'D',
       positions: ['D', 'G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -129,6 +136,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -137,6 +145,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -146,6 +155,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -155,6 +165,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D', 'G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -164,6 +175,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -173,6 +185,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -182,6 +195,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'D',
       positions: ['D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -191,6 +205,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -200,6 +215,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -209,6 +225,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -218,6 +235,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'D',
       positions: ['D', 'G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -227,6 +245,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D', 'G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -236,6 +255,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'G',
       positions: ['G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
@@ -245,6 +265,7 @@ SEASONS.S1 = {
       team: null,
       pos: 'F',
       positions: ['F', 'D', 'G'],
+      tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     }
@@ -278,7 +299,14 @@ SEASONS.S1 = {
 
   // ----- Trades -----
   // { date: '2026-12-13', details: 'MIN send PlayerA to PHI for PlayerB' }
-  trades: [],
+  trades: [
+    {
+      date: '2026-12-19',
+      fromTeam: 'nyr',
+      toTeam: 'min',
+      details: 'New York acquires Minnesota’s S1 4th-round pick and S2 1st-round pick. Minnesota acquires New York’s S1 2nd- and 5th-round picks and S2 3rd-round pick.'
+    }
+  ],
   transactions: [
     {
       date: '2026-12-12',

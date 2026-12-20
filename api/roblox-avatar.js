@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
         }
 
         // Redirect browser to Roblox's avatar image
-        res.setHeader('Cahce-Control', 'public, max-age=3600');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
         return res.redirect(302, avatarUrl);
 
     } catch (error) {

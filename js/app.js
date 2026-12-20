@@ -1,24 +1,37 @@
 
 // ============================================
-// BRHL Navigation, search, season and theme
+// BRHL Navigation, routing, search, season and theme
 // ============================================
+
+// ----- Routing -----
+// Addresses look like #standings or #game/S1-04 (page / extra)
+
+let currentRoute = { page: 'home', param: '' };
+let lastListHash = '#schedule';   // where the Back link on a game page goes
+
+const parseRoute = () => {
+  const [page, ...rest] = location.hash.slice(1).split('/');
+
+  return {
+    page: page || 'home',
+    param: decodeURIComponent(rest.join('/'))
+  };
+};
+
+// Old page names that now live inside another page
+const REDIRECTS = {
+  ratings: () => { statsView = 'ratings'; return 'stats'; },
+  trades: () => { txView = 'transactions'; txTab = 'trades'; return 'transactions'; },
+  'free-agency': () => { txView = 'freeagents'; return 'transactions'; }
+};
 
 // ----- Navigation groups -----
 
-const NAV_GROUPS = [
-  {
-    label: 'Home',
-    items: [
-      { label: 'Home', page: 'home' }
-    ]
-  },
+const navGroups = () => [
+  { label: 'Home', items: [{ label: 'Home', page: 'home' }] },
   {
     label: 'Teams',
-    items: D.teams.map((t) => ({
-      label: t.name,
-      page: 'teams',
-      team: t.id
-    }))
+    items: D.teams.map((t) => ({ label: t.name, page: 'teams', team: t.id }))
   },
   {
     label: 'Schedule',
@@ -32,11 +45,11 @@ const NAV_GROUPS = [
   {
     label: 'League',
     items: [
+      { label: 'Transactions', page: 'transactions' },
       { label: 'Draft', page: 'draft' },
-      { label: 'Trades', page: 'trades' },
       { label: 'Awards', page: 'awards' },
+      { label: 'History', page: 'history' },
       { label: 'Leaders', page: 'leaders' },
-      { label: 'Ratings', page: 'ratings' },
       { label: 'Compare Players', page: 'compare-players' },
       { label: 'BRHL Players of the Week', page: 'players-of-the-week' },
       { label: 'Clutch Moments', page: 'clutch-moments' },
@@ -47,33 +60,20 @@ const NAV_GROUPS = [
     label: 'Players',
     items: [
       { label: 'All Players', page: 'players' },
-      { label: 'Hall of Fame', page: 'hall-of-fame' },
-      { label: 'Free Agency', page: 'free-agency' }
+      { label: 'Hall of Fame', page: 'hall-of-fame' }
     ]
   },
-  {
-    label: 'Standings',
-    items: [
-      { label: 'Standings', page: 'standings' }
-    ]
-  },
-  {
-    label: 'Stats',
-    items: [
-      { label: 'Statistics', page: 'stats' }
-    ]
-  }
+  { label: 'Standings', items: [{ label: 'Standings', page: 'standings' }] },
+  { label: 'Stats', items: [{ label: 'Statistics', page: 'stats' }] }
 ];
 
 // ----- Future page placeholders -----
 
 const upcomingPages = {
-  'compare-players': 'Compare Players',
   'players-of-the-week': 'BRHL Players of the Week',
   'clutch-moments': 'Clutch Moments',
   suspensions: 'Suspensions',
-  'hall-of-fame': 'Hall of Fame',
-  'free-agency': 'Free Agency'
+  'hall-of-fame': 'Hall of Fame'
 };
 
 Object.entries(upcomingPages).forEach(([page, label]) => {
@@ -84,14 +84,26 @@ Object.entries(upcomingPages).forEach(([page, label]) => {
 });
 
 // ----- Navigation rendering -----
+// Menus open when the mouse hovers over them (or on tap for touch screens).
 
 function renderNav(current) {
-  $('#nav').innerHTML = NAV_GROUPS.map((group) => {
+  $('#nav').innerHTML = navGroups().map((group) => {
     const active = group.items.some((item) => item.page === current);
+
+    // One item: a plain link
+    if (group.items.length === 1) {
+      const item = group.items[0];
+
+      return `
+        <a href="#${E(item.page)}" class="${active ? 'on' : ''}">
+          ${E(item.label)}
+        </a>
+      `;
+    }
 
     const links = group.items.map((item) => {
       const selected = item.page === current &&
-      (item.page !== 'teams' || item.team === window.selectedTeam)
+        (item.page !== 'teams' || item.team === selectedTeam)
         ? 'on'
         : '';
       const teamAttribute = item.team
@@ -99,77 +111,81 @@ function renderNav(current) {
         : '';
 
       return `
-        <a href="#${E(item.page)}"
-           class="${selected}"${teamAttribute}>
+        <a href="#${E(item.page)}" class="${selected}"${teamAttribute}>
           ${E(item.label)}
         </a>
       `;
     }).join('');
 
-    if (group.items.length === 1 && group.label === 'Home') {
-      return `
-        <a href="#home" class="${current === 'home' ? 'on' : ''}">
-          Home
-        </a>
-      `;
-    }
-
     return `
-      <details class="nav-group">
-        <summary class="nav-trigger ${active ? 'on' : ''}">
+      <div class="nav-group" data-group="${E(group.label)}">
+        <button type="button" class="nav-trigger ${active ? 'on' : ''}"
+                aria-haspopup="true">
           ${E(group.label)}
-          <span class="arrow">▼</span>
-        </summary>
+          <span class="arrow">&#9660;</span>
+        </button>
         <div class="nav-menu">
           ${links}
         </div>
-      </details>
+      </div>
     `;
   }).join('');
 }
 
-// ----- Navigation hover behavior -----
+const nav = () => $('#nav');
+const canHover = () =>
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// Prevent click-to-open on desktop navigation
+// Touch screens: tap a heading to open or close its menu
 document.addEventListener('click', (e) => {
-  if (!window.matchMedia('(hover: hover) and (min-width: 651px)').matches) return;
+  const trigger = e.target.closest('.nav-trigger');
 
-  if (e.target.closest('.nav-trigger')) {
-    e.preventDefault();
+  if (trigger) {
+    const group = trigger.parentElement;
+    const open = group.classList.contains('open');
+
+    document.querySelectorAll('.nav-group.open')
+      .forEach((g) => g.classList.remove('open'));
+
+    if (!open && !canHover()) group.classList.add('open');
+    return;
+  }
+
+  // Picking a link closes the menu until the mouse moves to another heading
+  const link = e.target.closest('.nav-menu a');
+
+  if (link) {
+    document.querySelectorAll('.nav-group.open')
+      .forEach((g) => g.classList.remove('open'));
+
+    nav().dataset.suppress = link.closest('.nav-group').dataset.group;
+    return;
+  }
+
+  if (!e.target.closest('#nav')) {
+    document.querySelectorAll('.nav-group.open')
+      .forEach((g) => g.classList.remove('open'));
   }
 });
 
+// Hovering a different heading, or leaving the menu bar, lets menus open again
 document.addEventListener('mouseover', (e) => {
-  if (window.matchMedia('(hover: hover) and (min-width: 651px)').matches) {
-    const group = e.target.closest('.nav-group');
-
-    document.querySelectorAll('.nav-group[open]').forEach((menu) => {
-      if (menu !== group) menu.removeAttribute('open');
-    });
-
-    if (group) group.setAttribute('open', '');
-  }
-});
-
-document.addEventListener('mouseout', (e) => {
-  if (!window.matchMedia('(hover: hover) and (min-width: 651px)').matches) return;
-
   const group = e.target.closest('.nav-group');
+  const hold = nav()?.dataset.suppress;
 
-  if (group && !group.contains(e.relatedTarget)) {
-    group.removeAttribute('open');
+  if (hold && (!group || group.dataset.group !== hold)) {
+    delete nav().dataset.suppress;
   }
 });
 
-// Team navigation selection
+// Team navigation selection: choosing a team in the menu picks that team
 document.addEventListener('click', (e) => {
   const link = e.target.closest('.nav-menu a[data-team]');
   if (!link) return;
 
-  selectedTeam = link.dataset.team;
-  selectedTeamTab = 'overview';
+  selectTeam(link.dataset.team);
 
-  // If already on the Teams page, refresh manually
+  // Already on the Teams page: the address will not change, so redraw
   if (location.hash === '#teams') {
     e.preventDefault();
     render();
@@ -182,45 +198,6 @@ document.addEventListener('click', (e) => {
   if (!link) return;
 
   selectedPlayerUsername = link.dataset.playerProfile;
-});
-
-// Schedule navigation
-document.addEventListener('click', (e) => {
-  const scheduleViewButton = e.target.closest('[data-schedule-view]');
-
-  if (scheduleViewButton) {
-    scheduleView = scheduleViewButton.dataset.scheduleView;
-    render();
-    return;
-  }
-
-  const scheduleDayButton = e.target.closest('[data-schedule-day]');
-
-  if (scheduleDayButton && !scheduleDayButton.disabled) {
-    scheduleGameDay = Number(scheduleDayButton.dataset.scheduleDay);
-    render();
-  }
-
-
-  const calendarMonthButton = e.target.closest('[data-calendar-month]');
-
-  if (calendarMonthButton) {
-    scheduleCalendarMonth.setMonth(
-      scheduleCalendarMonth.getMonth() +
-      Number(calendarMonthButton.dataset.calendarMonth)
-    );
-
-    render();
-    return;
-  }
-
-  const calendarDateButton = e.target.closest('[data-calendar-date]');
-
-  if (calendarDateButton) {
-    scheduleSelectedDate = calendarDateButton.dataset.calendarDate;
-    render();
-  }
-
 });
 
 // ----- Score ticker -----
@@ -238,11 +215,17 @@ function renderTicker() {
 // ----- Page rendering -----
 
 function render() {
-  let page = location.hash.slice(1);
+  currentRoute = parseRoute();
+  let page = currentRoute.page;
+
+  if (REDIRECTS[page]) page = REDIRECTS[page]();
 
   if (!Object.hasOwn(pages, page)) {
     page = 'home';
   }
+
+  // Remember the last page that was not a game, for the Back link
+  if (page !== 'game') lastListHash = location.hash || '#home';
 
   renderNav(page);
   renderTicker();
@@ -304,54 +287,16 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'season') {
     season = e.target.value;
     D = SEASONS[season];
+
+    // Forget week and month shown on the schedule
+    scheduleWeek = null;
+    scheduleMonth = null;
     render();
     return;
   }
 
   if (e.target.id === 'standings-type') {
     selectedStandingsType = e.target.value;
-    render();
-  }
-
-  if (e.target.id === 'stats-team') {
-    statsTeamFilter = e.target.value;
-    render();
-  }
-
-  if (e.target.id === 'schedule-team-filter') {
-    scheduleTeamFilter = e.target.value;
-    render();
-  }
-
-
-  if (e.target.id === 'compare-player-1') {
-    comparePlayer1 = e.target.value;
-    render();
-    return;
-  }
-
-  if (e.target.id === 'compare-player-2') {
-    comparePlayer2 = e.target.value;
-    render();
-    return;
-  }
-
-  if (e.target.id === 'compare-season') {
-    compareSeason = e.target.value;
-    comparePlayer1 = '';
-    comparePlayer2 = '';
-    render();
-    return;
-  }
-
-  if (e.target.id === 'compare-stats') {
-    compareStats = e.target.value;
-    render();
-    return;
-  }
-
-  if (e.target.id === 'compare-games') {
-    compareGames = e.target.value;
     render();
     return;
   }
@@ -396,57 +341,10 @@ document.addEventListener('change', (e) => {
     }
 
     render();
-    return;
   }
 });
 
-// Statistics tab switching
-document.addEventListener('click', (e) => {
-  const seasonButton = e.target.closest('[data-stats-season]');
-
-  if (seasonButton) {
-    selectedStatsSeason = seasonButton.dataset.statsSeason;
-    render();
-    return;
-  }
-
-  const button = e.target.closest('[data-stats-type]');
-  if (!button) return;
-
-  statsPlayerType = button.dataset.statsType;
-  render();
-});
-
-// Statistics player search
-document.addEventListener('input', (e) => {
-  if (e.target.id !== 'stats-search') return;
-
-  statsSearch = e.target.value;
-
-  const activePage = location.hash.slice(1);
-  if (activePage === 'stats') {
-    $('#view').innerHTML = pages.stats();
-
-    const searchInput = $('#stats-search');
-    if (searchInput) {
-      searchInput.focus();
-      searchInput.setSelectionRange(
-        statsSearch.length,
-        statsSearch.length
-      );
-    }
-  }
-});
-
-// Player ratings tab switching
-document.addEventListener('click', (e) => {
-  const button = e.target.closest('[data-ratings-type]');
-  if (!button) return;
-
-  ratingsPlayerType = button.dataset.ratingsType;
-  render();
-});
-
+// Top search box
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'q') return;
 
