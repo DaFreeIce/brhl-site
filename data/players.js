@@ -98,7 +98,7 @@ const foPlayers = [
         name: 'Rougeity (@Eeuhehuaiisjsj)',
         robloxUsername: 'Eeuhehuaiisjsj',
         team: 'fla',
-        number: '',
+        number: '3',
         pos: 'Center/Winger/Defenseman',
         role: 'FO',
         tier: 'Starter',
