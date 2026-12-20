@@ -632,12 +632,19 @@ SEASONS.S1 = {
 
   // ----- Trades -----
   // { date: '2026-12-13', details: 'MIN send PlayerA to PHI for PlayerB' }
+  // ----- Trades -----
   trades: [
     {
       date: '2026-12-19',
       fromTeam: 'nyr',
       toTeam: 'min',
       details: 'New York acquires Minnesota’s S1 4th-round pick and S2 1st-round pick. Minnesota acquires New York’s S1 2nd- and 5th-round picks and S2 3rd-round pick.'
+    },
+    {
+      date: '2026-12-20',
+      fromTeam: 'nyr',
+      toTeam: 'phi',
+      details: 'Philadelphia acquires New York’s S1 1st-round pick, S1 3rd-round pick, and S2 4th-round pick. New York acquires Philadelphia’s S1 2nd-round pick and S1 1st-round pick.'
     }
   ],
   transactions: [
