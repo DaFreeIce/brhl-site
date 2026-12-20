@@ -268,6 +268,339 @@ SEASONS.S1 = {
       tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
+    },
+    {
+      name: '𝖘𝖒𝖎𝖑𝖊_9͓̽9͓̽9͓̽',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Silicon |CRHL Goat| Avs Captain',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'rvr',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Rojo',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'RoFelix',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Retrospect♡',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'realm ✪',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Qc_roussel',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Officer_Hockey / James Miller',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'not_SAGE',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'MrDrizzle',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Luigi',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Lanny',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'jb_car',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Ichiss',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'frankie',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Def',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'davin',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'DanishNoodle',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Dan',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'bleb',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'BeatdownEnjoyer',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'alexv123',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Alexander||OL||LB',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: '[£0¥∆£]',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'wisermatt',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'the_canadian_guy',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'taylee taylorson',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'shy',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Rugor',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'Kirill Kaprizov (chaser)',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'JustAnEthan',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'iuzisn',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'hooman.',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'ez2no8',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'easton cowan',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
+    },
+    {
+      name: 'crepus',
+      team: null,
+      pos: 'TBD',
+      positions: [],
+      tier: 'Starter',
+      status: 'Draftee',
+      gp: 0, g: 0, a: 0
     }
   ],
 
