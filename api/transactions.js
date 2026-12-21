@@ -14,8 +14,80 @@ function authorized(req) {
     return Boolean(secret) && sent.length === expected.length && crypto.timingSafeEqual(sent, expected);
 }
 
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th'];
+
+// Who holds a pick now. "original" is the team it first belonged to.
+function pickOwner(season, pickSeason, round, original) {
+    const last = (season.trades || []).flatMap(t => t.picks || [])
+        .filter(p => p.season === pickSeason && p.round === round && p.from === original)
+        .at(-1);
+
+    return last ? last.to : original;
+}
+
+// Each side sends any mix of players and picks, such as "S1R2" or "S2R1 min"
+function buildTrade(season, { sides }) {
+    const teamName = id => season.teams.find(t => t.id === id)?.name;
+
+    if (!Array.isArray(sides) || sides.length !== 2 || !sides.every(s => teamName(s?.team))) {
+        throw 'Choose two teams.';
+    }
+    if (sides[0].team === sides[1].team) throw 'Choose two different teams.';
+
+    const moves = [];
+    const seen = new Set();
+    const received = [[], []];
+
+    const add = (key, move, label, i) => {
+        if (seen.has(key)) throw `${label} is listed twice.`;
+        seen.add(key);
+        moves.push(move);
+        received[1 - i].push(label);
+    };
+
+    sides.forEach((side, i) => {
+        const from = side.team;
+        const to = sides[1 - i].team;
+        const before = moves.length;
+
+        for (const username of side.players || []) {
+            const p = findPlayer(season, username);
+            if (!p || p.team !== from) throw `${username} is not on the ${teamName(from)}.`;
+            const id = p.robloxUsername || p.name;
+            add(id.toLowerCase(), { username: id, fromTeam: from, toTeam: to, pos: p.pos }, p.name, i);
+        }
+
+        for (const text of String(side.picks || '').split(',').map(t => t.trim()).filter(Boolean)) {
+            const match = text.match(/^s([12])\s*r([1-5])(?:\s+([a-z]{3}))?$/i);
+            if (!match) throw `I couldn’t read the pick "${text}". Write it like S1R2, or S1R2 MIN for a pick that was originally Minnesota’s.`;
+
+            const pickSeason = `S${match[1]}`;
+            const round = Number(match[2]);
+            const original = (match[3] || from).toLowerCase();
+
+            if (!teamName(original)) throw `Unknown team in "${text}".`;
+
+            const label = `${pickSeason} ${ORDINALS[round - 1]}-round pick` +
+                (original === from ? '' : ` (originally ${teamName(original)})`);
+
+            if (pickOwner(season, pickSeason, round, original) !== from) {
+                throw `The ${teamName(from)} don’t own the ${label}.`;
+            }
+
+            add(`${pickSeason}-${round}-${original}`,
+                { pick: { season: pickSeason, round, from: original }, fromTeam: from, toTeam: to }, label, i);
+        }
+
+        if (moves.length === before) throw `The ${teamName(from)} need to send at least one player or pick.`;
+    });
+
+    const summary = sides.map((s, i) => `${teamName(s.team)} receive: ${received[i].join(', ')}.`).join(' ');
+
+    return { moves, summary };
+}
+
 // Checks a request against the current rosters. Throws a message for the bot to show.
-function buildMoves(season, { action, player, team, player2, position }) {
+function buildMoves(season, { action, player, team, position }) {
     const teamName = id => season.teams.find(t => t.id === id)?.name || id;
     const move = (p, username, toTeam) => ({
         username: p?.robloxUsername || p?.name || username,
@@ -28,7 +100,7 @@ function buildMoves(season, { action, player, team, player2, position }) {
     if (!/^[A-Za-z0-9_]{3,20}$/.test(player || '') && !findPlayer(season, player)) {
         throw 'Enter a valid Roblox username.';
     }
-    if (['sign', 'trade'].includes(action) && !season.teams.some(t => t.id === team)) {
+    if (action === 'sign' && !season.teams.some(t => t.id === team)) {
         throw 'Unknown team.';
     }
 
@@ -45,19 +117,8 @@ function buildMoves(season, { action, player, team, player2, position }) {
     if (!p) throw `${player} is not in the player list.`;
     if (action === 'retire') return [move(p, player, null)];
     if (!p.team) throw `${p.name} is not on a team.`;
-    if (action === 'release') return [move(p, player, null)];
 
-    if (p.team === team) throw `${p.name} is already on the ${teamName(team)}.`;
-
-    const moves = [move(p, player, team)];
-
-    if (player2) {
-        const other = findPlayer(season, player2);
-        if (!other || other.team !== team) throw `${player2} is not on the ${teamName(team)}.`;
-        moves.push(move(other, player2, p.team));
-    }
-
-    return moves;
+    return [move(p, player, null)];
 }
 
 module.exports = async (req, res) => {
@@ -87,10 +148,18 @@ module.exports = async (req, res) => {
         const season = loadSeasons().S1;
         applyTransactions(season, rows);
 
+        const body = req.body || {};
         let moves;
+        let details = String(body.details || '').slice(0, 500);
 
         try {
-            moves = buildMoves(season, req.body || {});
+            if (body.action === 'trade') {
+                const trade = buildTrade(season, body);
+                moves = trade.moves;
+                details = [trade.summary, details].filter(Boolean).join(' ');
+            } else {
+                moves = buildMoves(season, body);
+            }
         } catch (message) {
             if (typeof message !== 'string') throw message;
             return res.status(400).json({ error: message });
@@ -99,10 +168,10 @@ module.exports = async (req, res) => {
         const [transaction] = await store.add({
             season: 'S1',
             date: new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }),
-            type: TYPES[req.body.action],
+            type: TYPES[body.action],
             moves,
-            details: String(req.body.details || '').slice(0, 500),
-            posted_by: String(req.body.by || '').slice(0, 100)
+            details,
+            posted_by: String(body.by || '').slice(0, 100)
         });
 
         return res.status(200).json({ transaction });

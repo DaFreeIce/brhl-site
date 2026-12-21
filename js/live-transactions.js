@@ -9,8 +9,18 @@
     function applyTransactions(season, rows) {
         season.transactions = season.transactions || [];
 
+        season.trades = season.trades || [];
+
         for (const row of rows) {
+            const picks = [];
+
             for (const move of row.moves) {
+                if (move.pick) {
+                    // "from" is the pick's original owner, as the Draft page expects
+                    picks.push({ ...move.pick, to: move.toTeam });
+                    continue;
+                }
+
                 let player = findPlayer(season, move.username);
 
                 if (!player) {
@@ -24,14 +34,34 @@
                 player.team = move.toTeam;
                 player.retired = row.type === 'Retirement';
 
-                season.transactions.push({
+                if (row.type !== 'Trade') {
+                    season.transactions.push({
+                        date: row.date,
+                        type: row.type,
+                        playerUsername: move.username,
+                        playerName: player.name,
+                        details: row.details,
+                        fromTeam: move.fromTeam,
+                        toTeam: move.toTeam,
+                        season: row.season
+                    });
+                }
+            }
+
+            if (row.type === 'Trade') {
+                // A pick traded again replaces its earlier owner
+                const moved = p => picks.some(n => n.season === p.season && n.round === p.round && n.from === p.from);
+                for (const trade of season.trades) {
+                    if (trade.picks) trade.picks = trade.picks.filter(p => !moved(p));
+                }
+
+                season.trades.push({
                     date: row.date,
-                    type: row.type,
-                    playerUsername: move.username,
-                    playerName: player.name,
                     details: row.details,
-                    fromTeam: move.fromTeam,
-                    toTeam: move.toTeam,
+                    fromTeam: row.moves[0].fromTeam,
+                    toTeam: row.moves[0].toTeam,
+                    teams: [row.moves[0].fromTeam, row.moves[0].toTeam],
+                    picks,
                     season: row.season
                 });
             }
