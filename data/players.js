@@ -122,35 +122,6 @@ const foPlayers = [
             sog: 0
             },
     },
-
-    {
-        name: 'Subaru (@ferrara2019)',
-        robloxUsername: 'ferrara2019',
-        team: null,
-        number: 'TBD',
-        pos: 'D',
-        role: 'LE',
-        tier: 'Starter',
-        tierPoints: 0,
-        ovr: 70,
-        gp: 0,
-        g: 0,
-        a: 0,
-        ppg: 0,
-        plusMinus: 0,
-        pim: 0,
-        sog: 0,
-
-        playoffStats: {
-            gp: 0,
-            g: 0,
-            a: 0,
-            ppg: 0,
-            plusMinus: 0,
-            pim: 0,
-            sog: 0
-            },
-    },
     {
         name: 'Logan2Tecky (@loganstewara)',
         robloxUsername: 'loganstewara',
