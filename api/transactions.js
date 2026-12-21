@@ -86,6 +86,24 @@ function buildTrade(season, { sides }) {
     return { moves, summary };
 }
 
+// Players pulled from Discord. Anyone already on the website is skipped.
+function buildImport(season, { players }) {
+    if (!Array.isArray(players) || players.length > 1000) throw 'Invalid player list.';
+
+    const moves = players
+        .filter(p => typeof p?.username === 'string' && p.username.trim() && !findPlayer(season, p.username))
+        .map(p => ({
+            username: p.username.slice(0, 40),
+            discordUsername: String(p.discordUsername || '').slice(0, 40),
+            fromTeam: null,
+            toTeam: season.teams.some(t => t.id === p.team) ? p.team : null
+        }));
+
+    if (!moves.length) throw 'Everyone is already on the website.';
+
+    return moves;
+}
+
 // Checks a request against the current rosters. Throws a message for the bot to show.
 function buildMoves(season, { action, player, team, position }) {
     const teamName = id => season.teams.find(t => t.id === id)?.name || id;
@@ -153,7 +171,10 @@ module.exports = async (req, res) => {
         let details = String(body.details || '').slice(0, 500);
 
         try {
-            if (body.action === 'trade') {
+            if (body.action === 'import') {
+                moves = buildImport(season, body);
+                details = `Imported ${moves.length} players from Discord`;
+            } else if (body.action === 'trade') {
                 const trade = buildTrade(season, body);
                 moves = trade.moves;
                 details = [trade.summary, details].filter(Boolean).join(' ');
@@ -168,7 +189,7 @@ module.exports = async (req, res) => {
         const [transaction] = await store.add({
             season: 'S1',
             date: new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }),
-            type: TYPES[body.action],
+            type: body.action === 'import' ? 'Import' : TYPES[body.action],
             moves,
             details,
             posted_by: String(body.by || '').slice(0, 100)

@@ -15,6 +15,18 @@
         for (const row of rows) {
             const picks = [];
 
+            // Imported players are added without a transaction entry
+            if (row.type === 'Import') {
+                for (const m of row.moves) {
+                    if (findPlayer(season, m.username)) continue;
+                    season.players.push({
+                        name: m.username, discordUsername: m.discordUsername, team: m.toTeam,
+                        pos: 'TBD', positions: [], tier: 'Starter', gp: 0, g: 0, a: 0
+                    });
+                }
+                continue;
+            }
+
             for (const move of row.moves) {
                 if (move.pick) {
                     // "from" is the pick's original owner, as the Draft page expects
