@@ -20,8 +20,8 @@ const SCHEDULE_S1 = [
 // Calendar dates for each game day (YYYY-MM-DD).
 // Leave dates as null until they are announced.
 const GAME_DATES = {
-    1: '2026-12-22',
-    2: '2026-12-23',
+    1: '2026-12-21',
+    2: '2026-12-22',
     3: '2026-12-26',
     4: null,
     5: null,
