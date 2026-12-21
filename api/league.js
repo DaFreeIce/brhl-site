@@ -1,44 +1,23 @@
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
+const { loadSeasons } = require('../lib/league-data');
+const store = require('../lib/transaction-store');
+const { applyTransactions } = require('../js/live-transactions');
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
     try {
-        const context = vm.createContext({ console });
-
-        const files = [
-            'league.js',
-            'season1.js',
-            'schedule.js',
-            'players.js'
-        ];
-
-        for (const file of files) {
-            const filePath = path.join(
-                process.cwd(),
-                'data',
-                file
-            );
-
-            const code = fs.readFileSync(filePath, 'utf8');
-
-            vm.runInContext(code, context, {
-                filename: file,
-                timeout: 5000
-            });
-        }
-
         const season = req.query.season || 'S1';
-
-        const data = vm.runInContext(
-            `SEASONS[${JSON.stringify(season)}]`,
-            context
-        );
+        const data = loadSeasons()[season];
 
         if (!data) {
             return res.status(404).json({
                 error: 'Season not found'
             });
+        }
+
+        // Scores and standings still load if the database is unreachable
+        try {
+            applyTransactions(data, await store.list(season));
+        } catch (error) {
+            console.error('Live transactions unavailable:', error.message);
         }
 
         return res.status(200).json({

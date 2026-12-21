@@ -290,7 +290,7 @@ function renderTransactions() {
 
 // ----- Free agents -----
 
-const isFreeAgent = (p) => !p.team && primaryGroup(p);
+const isFreeAgent = (p) => !p.team && !p.retired && primaryGroup(p);
 
 function renderFreeAgents() {
   const tabs = [
