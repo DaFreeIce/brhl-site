@@ -34,22 +34,39 @@ const GAME_DATES = {
     12: null,
 };
 
-// Start times for each game day, in the order the games are listed above.
-// Example: 1: ['7:30 PM', '8:00 PM', '8:30 PM']
-// Leave a day as null until times are announced (the site shows "TBD").
+// Start times for each team's game on each game day.
+// Times are Eastern Time. Both teams in a matchup share the same time.
 const GAME_TIMES = {
-    1: null,
-    2: null,
-    3: null,
-    4: null,
-    5: null,
-    6: null,
-    7: null,
-    8: null,
-    9: null,
-    10: null,
-    11: null,
-    12: null,
+    PHI: {
+        1: null, 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
+    NYR: {
+        1: null, 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
+    MIN: {
+        1: '7:00 PM EST', 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
+    FLA: {
+        1: '7:00 PM EST', 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
+    ATS: {
+        1: null, 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
+    CHI: {
+        1: null, 2: null, 3: null, 4: null,
+        5: null, 6: null, 7: null, 8: null,
+        9: null, 10: null, 11: null, 12: null,
+    },
 };
 
 // Optional game details shown on a game's page after it is played.
@@ -98,7 +115,7 @@ SEASONS.S1.games = SCHEDULE_S1.map(([n, home, away, hs, as, ot], index) => {
 
     return {
     id,
-    time: GAME_TIMES[n]?.[slot] || null,
+    time: GAME_TIMES[home]?.[n] || GAME_TIMES[away]?.[n] || null,
     details: GAME_DETAILS[id] || null,
     gameNumber: n,
     gameDay: 'Game ' + String(n).padStart(2, '0'),
