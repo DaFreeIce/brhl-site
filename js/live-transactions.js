@@ -4,7 +4,8 @@
     const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
 
     const findPlayer = (season, username) =>
-        season.players.find(p => same(p.robloxUsername || p.name, username));
+        season.players.find(p => same(p.robloxUsername || p.name, username)) ||
+        season.players.find(p => same(p.name, username));
 
     function applyTransactions(season, rows) {
         season.transactions = season.transactions || [];
