@@ -61,19 +61,9 @@ SEASONS.S1 = {
   // { name: 'RobloxName', team: 'min', pos: 'F', gp: 0, g: 0, a: 0 }
   players: [
     {
-      name: 'loganstewara',
-      robloxUsername: 'loganstewara',
-      team: null,
-      pos: 'G',
-      positions: ['G'],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
       name: 'rocky',
       robloxUsername: '26271sil',
-      team: null,
+      team: 'phi',
       pos: 'F',
       positions: ['F'],
       tier: 'Starter',
@@ -83,17 +73,20 @@ SEASONS.S1 = {
     {
       name: 'ilikeroblox',
       robloxUsername: 'ilikeroblox9751246',
-      team: null,
+      discordUsername: 'justanethan_',
+      team: 'fla',
       pos: 'G',
+      number: '1',
       positions: ['G'],
       tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'jusuksoo (Schaefer)',
+      name: 'Schaefer',
       robloxUsername: 'jusuksoo',
-      team: null,
+      discordUsername: 'Kirill Kaprisov (chaser)',
+      team: 'phi',
       pos: 'F',
       positions: ['F', 'D'],
       tier: 'Starter',
@@ -103,8 +96,9 @@ SEASONS.S1 = {
     {
       name: 'RuttyCrew',
       robloxUsername: 'RuttyCrew',
-      team: null,
+      team: 'ats',
       pos: 'F',
+      number: 12,
       positions: ['F'],
       tier: 'Starter',
       status: 'Draftee',
@@ -113,8 +107,9 @@ SEASONS.S1 = {
     {
       name: 'DC_Pattycake1092',
       robloxUsername: 'LFC_Pattycake1092',
-      team: null,
+      team: 'ats',
       pos: 'F',
+      number: 33,
       positions: ['F', 'D'],
       tier: 'Starter',
       status: 'Draftee',
@@ -123,7 +118,7 @@ SEASONS.S1 = {
     {
       name: 'Imthe6yourthe96969',
       robloxUsername: 'easytoknow8',
-      team: null,
+      team: 'min',
       pos: 'D',
       positions: ['D', 'G'],
       tier: 'Starter',
@@ -141,8 +136,10 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'Icyy/jxstkay1z',
-      team: null,
+      name: 'Icyy',
+      robloxUsername: 'jxstkay1z',
+      discordUsername: 'Deadsweaty',
+      team: 'min',
       pos: 'F',
       positions: ['F'],
       tier: 'Starter',
@@ -152,7 +149,7 @@ SEASONS.S1 = {
     {
       name: 'felyxthegoat',
       robloxUsername: 'felyxthegoat',
-      team: null,
+      team: 'ats',
       pos: 'F',
       positions: ['F'],
       tier: 'Starter',
@@ -170,20 +167,11 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'kalmarobot',
-      robloxUsername: 'kalmarobot',
-      team: null,
-      pos: 'F',
-      positions: ['F', 'D'],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
       name: 'TrojanVirus',
       robloxUsername: 'LVPhantom16',
-      team: null,
+      team: 'nyr',
       pos: 'F',
+      number: 53,
       positions: ['F'],
       tier: 'Starter',
       status: 'Draftee',
@@ -192,7 +180,9 @@ SEASONS.S1 = {
     {
       name: 'Subaru',
       robloxUsername: 'ferrara2019',
-      team: null,
+      discordUsername: 'coladabesto',
+      team: 'phi',
+      number: 4,
       pos: 'D',
       positions: ['D'],
       tier: 'Starter',
@@ -202,7 +192,7 @@ SEASONS.S1 = {
     {
       name: 'Ember',
       robloxUsername: 'Emberfox1203',
-      team: null,
+      team: 'fla',
       pos: 'F',
       positions: ['F', 'D'],
       tier: 'Starter',
@@ -212,8 +202,9 @@ SEASONS.S1 = {
     {
       name: 'quik',
       robloxUsername: 'displaytfue',
-      team: null,
+      team: 'chi',
       pos: 'F',
+      number: 97,
       positions: ['F'],
       tier: 'Starter',
       status: 'Draftee',
@@ -222,8 +213,9 @@ SEASONS.S1 = {
     {
       name: 'Log4j',
       robloxUsername: 'Gotti_OTG',
-      team: null,
+      team: 'fla',
       pos: 'F',
+      number: 69,
       positions: ['F'],
       tier: 'Starter',
       status: 'Draftee',
@@ -232,8 +224,10 @@ SEASONS.S1 = {
     {
       name: 'snowy',
       robloxUsername: 'fartpoopy5315',
-      team: null,
+      discordUsername: 'crepusculent',
+      team: 'phi',
       pos: 'D',
+      number: 27,
       positions: ['D', 'G'],
       tier: 'Starter',
       status: 'Draftee',
@@ -242,7 +236,8 @@ SEASONS.S1 = {
     {
       name: 'JustinJefferson',
       robloxUsername: 'Officer_JayJeansAlt5',
-      team: null,
+      discordUsername: 'ImNotReal0355',
+      team: 'min',
       pos: 'F',
       positions: ['F', 'D', 'G'],
       tier: 'Starter',
@@ -252,7 +247,7 @@ SEASONS.S1 = {
     {
       name: 'ice',
       robloxUsername: 'calraleighfan29',
-      team: null,
+      team: 'min',
       pos: 'G',
       positions: ['G'],
       tier: 'Starter',
@@ -280,7 +275,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Silicon |CRHL Goat| Avs Captain',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -316,16 +311,17 @@ SEASONS.S1 = {
     },
     {
       name: 'Retrospect♡',
-      team: null,
+      team: 'min',
       pos: 'TBD',
       positions: [],
+      number: 18,
       tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
     {
       name: 'realm ✪',
-      team: null,
+      team: 'fla',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -342,17 +338,8 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'Officer_Hockey / James Miller',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
       name: 'not_SAGE',
-      team: null,
+      team: 'ats',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -370,7 +357,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Luigi',
-      team: null,
+      team: 'min',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -379,7 +366,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Lanny',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -406,7 +393,7 @@ SEASONS.S1 = {
     },
     {
       name: 'frankie',
-      team: null,
+      team: 'fla',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -424,7 +411,7 @@ SEASONS.S1 = {
     },
     {
       name: 'davin',
-      team: null,
+      team: 'nyr',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -433,8 +420,9 @@ SEASONS.S1 = {
     },
     {
       name: 'DanishNoodle',
-      team: null,
+      team: 'nyr',
       pos: 'TBD',
+      number: 16,
       positions: [],
       tier: 'Starter',
       status: 'Draftee',
@@ -469,7 +457,7 @@ SEASONS.S1 = {
     },
     {
       name: 'alexv123',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -478,20 +466,24 @@ SEASONS.S1 = {
     },
     {
       name: 'Alexander||OL||LB',
-      team: null,
+      team: 'min',
       pos: 'TBD',
       positions: [],
+      number: 13,
       tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
     },
     {
       name: '[£0¥∆£]',
-      team: null,
+      robloxUsername: 'xmoneyspreadx',
+      discordUsername: 'xmoneyspreadx_57273',
+      team: 'phi',
       pos: 'TBD',
+      number: 11,
       positions: [],
       tier: 'Starter',
-      status: 'Draftee',
+      status: 'Drafted',
       gp: 0, g: 0, a: 0
     },
     {
@@ -523,9 +515,10 @@ SEASONS.S1 = {
     },
     {
       name: 'shy',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
+      number: 71,
       tier: 'Starter',
       status: 'Draftee',
       gp: 0, g: 0, a: 0
@@ -540,26 +533,8 @@ SEASONS.S1 = {
       gp: 0, g: 0, a: 0
     },
     {
-      name: 'Kirill Kaprizov (chaser)',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
-      name: 'JustAnEthan',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
       name: 'iuzisn',
-      team: null,
+      team: 'ats',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -568,33 +543,6 @@ SEASONS.S1 = {
     },
     {
       name: 'hooman.',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
-      name: 'ez2no8',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
-      name: 'easton cowan',
-      team: null,
-      pos: 'TBD',
-      positions: [],
-      tier: 'Starter',
-      status: 'Draftee',
-      gp: 0, g: 0, a: 0
-    },
-    {
-      name: 'crepus',
       team: null,
       pos: 'TBD',
       positions: [],

@@ -493,8 +493,42 @@ pages.game = () => {
   `;
 };
 
+
 pages.draft = () => {
   const lotteryOrder = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
+
+  const draftedPlayers = [
+    'RuttyCrew',
+    'quik',
+    'Rocky',
+    'Kirill Kaprizov (chaser)',
+    'frankie',
+    'Retrospect',
+    'Imthe6',
+    'Ember',
+    'Alexander',
+    'TrojanVirus',
+    'Silicon',
+    'LFC_Pattycake1092',
+    'felyxthegoat',
+    'shy',
+    'Subaru',
+    '[£0¥∆£]',
+    'Gotti',
+    'Luigi',
+    'DanishNoodle',
+    'Realm',
+    'ice',
+    'davin',
+    'Lanny',
+    'iuzisn',
+    'not_SAGE',
+    'alexv123',
+    'crepus (snowy)',
+    'Officer_Hockey / James Miller',
+    'JustAnEthan',
+    'Easton Cowan'
+  ];
 
   // All traded picks from league data.
   const tradedPicks = (D.trades || []).flatMap(trade => trade.picks || []);
@@ -544,6 +578,9 @@ pages.draft = () => {
     return [
       round,
       pickNumber,
+      draftedPlayers[pickNumber - 1]
+        ? E(draftedPlayers[pickNumber - 1])
+        : '—',
       teamPick(originalTeam),
       pickOwner(owner, originalTeam)
     ];
@@ -586,9 +623,9 @@ pages.draft = () => {
       </p>
 
       ${sec(
-        'Season 1 Draft Order',
+        'Season 1 Draft Results',
         table(
-          ['Round', 'Pick', 'Original Owner', 'Current Owner'],
+          ['Round', 'Pick', 'Drafted Player', 'Original Owner', 'Current Owner'],
           rounds
         )
       )}
