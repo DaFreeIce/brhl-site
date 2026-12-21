@@ -111,7 +111,7 @@ function buildMoves(season, { action, player, team, position }) {
         username: p?.robloxUsername || p?.name || username,
         fromTeam: p?.team || null,
         toTeam,
-        pos: p?.pos || position
+        pos: p?.pos || position || 'TBD'
     });
 
     if (!TYPES[action]) throw 'Unknown transaction type.';
@@ -125,9 +125,15 @@ function buildMoves(season, { action, player, team, position }) {
     const p = findPlayer(season, player);
 
     if (action === 'sign') {
-        if (p?.team) throw `${p.name} is already on the ${teamName(p.team)}. Release or trade them first.`;
-        if (!p && !['F', 'D', 'G'].includes(position)) {
-            throw `${player} is a new player, so choose a position too.`;
+        if (p?.team && p.team !== team) {
+            throw `${p.name} is already on the ${teamName(p.team)}. Release or trade them first.`;
+        }
+
+        // A player already on this team can have the signing recorded once
+        const username = p?.robloxUsername || p?.name;
+        if (p?.team && season.transactions.some(t =>
+            t.type === 'Signing' && t.toTeam === team && t.playerUsername === username)) {
+            throw `${p.name}’s signing is already on the website.`;
         }
         return [move(p, player, team)];
     }

@@ -198,3 +198,35 @@ SEASONS.S1.players = [
     ])
   ).values()
 ];
+
+// Free agents. Anyone already listed above keeps their existing entry.
+const FREE_AGENTS = [
+    'taylee taylorson',
+    'the_canadian_guy',
+    'wisermatt',
+    'Y0b0sey0 (Steve)',
+    '𝖘𝖒𝖎𝖑𝖊_9͓̽9͓̽9͓̽',
+    'Rojo',
+    'RoFelix',
+    'Qc_roussel',
+    'jb_car',
+    'Ichiss',
+    'DaBeaver',
+    'busdriver2021',
+    'Awesome_Austin',
+    'Dan',
+    'bleb',
+    'BeatdownEnjoyer',
+    'airshet',
+    'Rugor',
+    'hooman.',
+];
+
+for (const name of FREE_AGENTS) {
+    if (SEASONS.S1.players.some((p) => p.name === name || p.robloxUsername === name)) continue;
+
+    SEASONS.S1.players.push({
+        name, team: null, pos: 'TBD', positions: [],
+        tier: 'Starter', gp: 0, g: 0, a: 0
+    });
+}

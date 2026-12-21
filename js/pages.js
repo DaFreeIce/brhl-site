@@ -290,7 +290,8 @@ function renderTransactions() {
 
 // ----- Free agents -----
 
-const isFreeAgent = (p) => !p.team && !p.retired && primaryGroup(p);
+// Players without a position yet are listed under All Free Agents
+const isFreeAgent = (p) => !p.team && !p.retired && (primaryGroup(p) || p.pos === 'TBD');
 
 function renderFreeAgents() {
   const tabs = [

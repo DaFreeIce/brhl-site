@@ -54,7 +54,7 @@
                         playerUsername: move.username,
                         playerName: player.name,
                         details: row.details,
-                        fromTeam: move.fromTeam,
+                        fromTeam: row.type === 'Signing' ? null : move.fromTeam,
                         toTeam: move.toTeam,
                         season: row.season
                     });
