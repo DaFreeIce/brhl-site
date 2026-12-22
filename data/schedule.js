@@ -3,7 +3,7 @@
 // [1, 'PHI', 'CHI', 4, 3, 'OT']
 
 const SCHEDULE_S1 = [
-    [1,'PHI','CHI'], [1,'NYR','ATS'], [1,'MIN','FLA'],
+    [1,'PHI','CHI', 2, 17], [1,'NYR','ATS', 4, 10], [1,'MIN','FLA'],
     [2,'PHI','ATS'], [2,'CHI','FLA'], [2,'NYR','MIN'],
     [3,'PHI','FLA'], [3,'ATS','MIN'], [3,'CHI','NYR'],
     [4,'PHI','MIN'], [4,'FLA','NYR'], [4,'ATS','CHI'],
