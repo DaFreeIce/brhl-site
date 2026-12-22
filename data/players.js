@@ -245,3 +245,22 @@ for (const name of FREE_AGENTS) {
         tier: 'Starter', gp: 0, g: 0, a: 0
     });
 }
+
+// ----- New players and position changes -----
+SEASONS.S1.players.push({
+    name: 'V_Crowd', robloxUsername: 'V_Crowd', discordUsername: 'Railer-_-',
+    team: 'nyr', pos: 'LD', positions: ['D'], tier: 'Starter', gp: 0, g: 0, a: 0
+});
+
+// Roblox username (or name) -> [position, group]
+const POSITION_UPDATES = {
+    davin: ['RD', 'D'],
+    frankie: ['C', 'F'],
+    loganstewara: ['LW/RW', 'F'],
+    Gotti_OTG: ['LW/RW', 'F']
+};
+
+for (const player of SEASONS.S1.players) {
+    const update = POSITION_UPDATES[player.robloxUsername] || POSITION_UPDATES[player.name];
+    if (update) Object.assign(player, { pos: update[0], positions: [update[1]] });
+}

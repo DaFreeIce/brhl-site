@@ -45,7 +45,7 @@ const final = (g) => g.status !== 'Scheduled';
 const POSITION_GROUPS = {
   f: 'F', forward: 'F', forwards: 'F', c: 'F', center: 'F', centre: 'F',
   w: 'F', winger: 'F', lw: 'F', rw: 'F',
-  d: 'D', defenseman: 'D', defensemen: 'D', defense: 'D', defence: 'D',
+  d: 'D', ld: 'D', rd: 'D', defenseman: 'D', defensemen: 'D', defense: 'D', defence: 'D',
   g: 'G', goalie: 'G', goaltender: 'G'
 };
 
