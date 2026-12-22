@@ -49,7 +49,7 @@ function found() {
     x.name.toLowerCase().includes(q) ||
     (x.robloxUsername || '').toLowerCase().includes(q);
   const matchesTeam = (x) => x.name.toLowerCase().includes(q);
-  const players = playerRows(D.players.filter(matchesPlayer));
+  const players = playerRows(D.players.filter((x) => !x.alias && matchesPlayer(x)));
   const teams = list(D.teams.filter(matchesTeam), (t) => `<p>${tn(t.id)}</p>`);
 
   return `<h2>Players</h2>${players}<h2>Teams</h2>${teams}`;
@@ -174,7 +174,7 @@ function renderRatings() {
   const group = { forwards: 'F', defensemen: 'D', goalies: 'G' }[ratingsTab];
 
   const rows = D.players
-    .filter((p) => primaryGroup(p) === group)
+    .filter((p) => !p.alias && primaryGroup(p) === group)
     .sort((a, b) => ovrOf(b) - ovrOf(a) || a.name.localeCompare(b.name))
     .map((p, i) => [
       i + 1,
@@ -291,7 +291,7 @@ function renderTransactions() {
 // ----- Free agents -----
 
 // Players without a position yet are listed under All Free Agents
-const isFreeAgent = (p) => !p.team && !p.retired && (primaryGroup(p) || p.pos === 'TBD');
+const isFreeAgent = (p) => !p.alias && !p.team && !p.retired && (primaryGroup(p) || p.pos === 'TBD');
 
 function renderFreeAgents() {
   const tabs = [
@@ -876,7 +876,7 @@ const pages = {
   },
 
   players() {
-    const sorted = [...D.players].sort((a, b) => a.name.localeCompare(b.name));
+    const sorted = D.players.filter((p) => !p.alias).sort((a, b) => a.name.localeCompare(b.name));
     return sec(season + ' Players', playerRows(sorted));
   },
 
@@ -1293,7 +1293,7 @@ const pages = {
 
   player() {
     const p = D.players.find(
-      (x) => (x.robloxUsername || x.name) === selectedPlayerUsername
+      (x) => !x.alias && (x.robloxUsername || x.name) === selectedPlayerUsername
     );
 
     if (!p) {
@@ -1327,6 +1327,14 @@ const pages = {
           ['PIM', +p.pim || 0],
           ['SOG', +p.sog || 0]
         ];
+
+    // A skater who played goal (or the other way round) has a second set of stats
+    const alt = D.players.find((x) => x.alias && (x.robloxUsername || x.name) === (p.robloxUsername || p.name));
+    const altStats = !alt ? null : isGoalie(alt)
+      ? [['GP', +alt.gp || 0], ['W', +alt.w || 0], ['L', +alt.l || 0], ['OTL', +alt.otl || 0],
+         ['SV', +alt.sv || 0], ['SA', +alt.sa || 0], ['SV%', pct(alt)], ['SO', +alt.so || 0]]
+      : [['GP', +alt.gp || 0], ['G', +alt.g || 0], ['A', +alt.a || 0], ['PTS', points(alt)],
+         ['+/-', +alt.plusMinus || 0], ['PIM', +alt.pim || 0], ['SOG', +alt.sog || 0]];
 
     // Career Statistics
     const matchesPlayer = (x) => {
@@ -1486,6 +1494,20 @@ const pages = {
             `).join('')}
           </div>
         </div>
+
+        ${altStats ? `
+        <div class="player-profile-stat-section">
+          <h3>${isGoalie(alt) ? 'GOALIE' : 'SKATER'} STATISTICS</h3>
+
+          <div class="player-profile-stats">
+            ${altStats.map(([label, value]) => `
+              <div class="player-stat">
+                <span>${E(label)}</span>
+                <strong>${E(value)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        </div>` : ''}
 
         <div class="player-profile-stat-section">
           <h3>CAREER STATISTICS</h3>

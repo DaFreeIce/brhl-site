@@ -86,11 +86,17 @@
         return;
     }
 
-    fetch('/api/transactions', { cache: 'no-store' })
+    const get = url => fetch(url, { cache: 'no-store' })
         .then(res => res.ok ? res.json() : Promise.reject(new Error(`Status ${res.status}`)))
-        .then(({ transactions }) => {
-            applyTransactions(SEASONS.S1, transactions);
-            render();
-        })
-        .catch(error => console.warn('Live transactions unavailable:', error.message));
+        .catch(error => { console.warn(`${url} unavailable:`, error.message); return null; });
+
+    // Moves first, then games, so a traded player's games count for their new team
+    Promise.all([get('/api/transactions'), get('/api/results')]).then(([moves, games]) => {
+        if (moves) applyTransactions(SEASONS.S1, moves.transactions);
+
+        window.RESULT_ROWS = games ? games.results : [];
+        if (window.GameResults) GameResults.applyResults(SEASONS.S1, window.RESULT_ROWS);
+
+        render();
+    });
 })();

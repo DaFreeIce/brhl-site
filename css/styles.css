@@ -3256,3 +3256,42 @@ a[data-player-profile]:hover {
     font-size: 32px;
   }
 }
+/* ===== Enter a result ===== */
+
+.result-entry { max-width: 920px; }
+.re-note { color: var(--mute); font-size: 14px; max-width: 640px; }
+.re-json { border: 1px dashed var(--line); border-radius: 8px; padding: 14px; margin: 16px 0; }
+.re-json summary { font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+.re-json textarea, .re-name input { width: 100%; font: 14px ui-monospace, Menlo, Consolas, monospace; }
+.re-json textarea { padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.re-check { display: block; margin: 6px 0; }
+.re-primary, .re-danger, .re-buttons button, .re-x {
+  font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); padding: 7px 12px;
+}
+.re-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; padding: 10px 18px; }
+.re-primary:disabled { opacity: .5; cursor: wait; }
+.re-danger { color: var(--red); border-color: var(--red); margin-left: 8px; }
+.re-card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 16px 0; background: var(--card); }
+.re-card h3 { margin-top: 0; }
+.re-scores { display: flex; gap: 24px; flex-wrap: wrap; }
+.re-score span { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.re-score input { width: 96px; height: 60px; font-size: 28px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.re-ending { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; max-width: 460px; }
+.re-ending label { margin-right: 14px; }
+.re-ending small { display: block; margin-top: 6px; color: var(--mute); }
+.re-side { margin: 18px 0; }
+.re-side h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.re-table { width: 100%; font-size: 14px; margin-bottom: 8px; }
+.re-table th, .re-table td { padding: 4px 6px; }
+.re-table input[type=number] { width: 58px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.re-name { min-width: 190px; }
+.re-name input { padding: 5px 7px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); }
+.re-name small { display: block; }
+.re-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.re-checks { padding-left: 20px; }
+.re-ok { color: #1a7f37; }
+.re-new { color: var(--blue); }
+.re-skip, .re-warn { color: #b25e09; }
+.re-error { color: var(--red); }
+.re-example { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow-x: auto; font-size: 13px; }

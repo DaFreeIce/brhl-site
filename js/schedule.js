@@ -443,6 +443,7 @@ pages.game = () => {
   return `
     <section class="game-page">
       <p class="game-back"><a href="${E(lastListHash)}">&#8592; Back${lastListHash === '#schedule' ? ' to schedule' : ''}</a></p>
+      ${resultLink(g)}
 
       <div class="game-hero">
         <div class="game-hero-meta">
