@@ -257,10 +257,11 @@ const POSITION_UPDATES = {
     davin: ['RD', 'D'],
     frankie: ['C', 'F'],
     loganstewara: ['LW/RW', 'F'],
-    Gotti_OTG: ['LW/RW', 'F']
+    Gotti_OTG: ['LW/RW', 'F'],
+    Zlawse: ['F/G', ['F', 'G']]
 };
 
 for (const player of SEASONS.S1.players) {
     const update = POSITION_UPDATES[player.robloxUsername] || POSITION_UPDATES[player.name];
-    if (update) Object.assign(player, { pos: update[0], positions: [update[1]] });
+    if (update) Object.assign(player, { pos: update[0], positions: [].concat(update[1]) });
 }
