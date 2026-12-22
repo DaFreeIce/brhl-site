@@ -681,6 +681,16 @@ SEASONS.S1 = {
       season: 'S1'
     },
     {
+      date: '2026-12-21',
+      type: 'Owner Signing',
+      playerUsername: 'Silicon |CRHL Goat| Avs Captain',
+      playerName: 'Silicon |CRHL Goat| Avs Captain',
+      details: 'Silicon becomes the owner of the Alberta Storm.',
+      fromTeam: null,
+      toTeam: 'ats',
+      season: 'S1'
+    },
+    {
       date: '2026-12-15',
       type: 'Owner Signing',
       playerUsername: 'thekingoffire133211',

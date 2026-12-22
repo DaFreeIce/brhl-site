@@ -128,7 +128,6 @@ const foPlayers = [
         team: 'ats',
         number: '1',
         pos: 'G',
-        role: 'FO',
         tier: 'Starter',
         tierPoints: 1,
         ovr: 70,
@@ -185,6 +184,22 @@ const foPlayers = [
             minutesPlayed: 0,
             so: 0
         },
+    },
+
+    // ----- Alberta Storm owner -----
+    // Team is Chicago here because that is where Silicon is until the trade to
+    // Alberta is recorded with /transaction trade.
+    {
+        name: 'Silicon |CRHL Goat| Avs Captain',
+        team: 'chi',
+        pos: 'TBD',
+        positions: [],
+        role: 'FO',
+        tier: 'Starter',
+        tierPoints: 1,
+        ovr: 70,
+        gp: 0, g: 0, a: 0, ppg: 0, plusMinus: 0, pim: 0, sog: 0,
+        playoffStats: { gp: 0, g: 0, a: 0, ppg: 0, plusMinus: 0, pim: 0, sog: 0 },
     },
 ];
 
