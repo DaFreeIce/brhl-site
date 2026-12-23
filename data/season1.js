@@ -96,7 +96,7 @@ SEASONS.S1 = {
     {
       name: 'RuttyCrew',
       robloxUsername: 'RuttyCrew',
-      team: 'fla',
+      team: 'oma',
       pos: 'F',
       number: 12,
       positions: ['F'],

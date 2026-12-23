@@ -3,18 +3,18 @@
 // [1, 'PHI', 'CHI', 4, 3, 'OT']
 
 const SCHEDULE_S1 = [
-    [1,'PHI','CHI', 2, 17], [1,'NYR','WPG', 4, 10], [1,'MIN','OMO'],
-    [2,'PHI','WPG'], [2,'CHI','OMO'], [2,'NYR','MIN'],
-    [3,'PHI','OMO'], [3,'WPG','MIN'], [3,'CHI','NYR'],
-    [4,'PHI','MIN'], [4,'OMO','NYR'], [4,'WPG','CHI'],
-    [5,'PHI','NYR'], [5,'MIN','CHI'], [5,'OMO','WPG'],
-    [6,'CHI','PHI'], [6,'WPG','NYR'], [6,'OMO','MIN'],
-    [7,'WPG','PHI'], [7,'OMO','CHI'], [7,'MIN','NYR'],
-    [8,'OMO','PHI'], [8,'MIN','WPG'], [8,'NYR','CHI'],
-    [9,'MIN','PHI'], [9,'NYR','OMO'], [9,'CHI','WPG'],
-    [10,'NYR','PHI'], [10,'CHI','MIN'], [10,'WPG','OMO'],
-    [11,'PHI','WPG'], [11,'CHI','OMO'], [11,'NYR','MIN'],
-    [12,'MIN','PHI'], [12,'OMO','NYR'], [12,'WPG','CHI'],
+    [1,'PHI','CHI', 2, 17], [1,'NYR','WPG', 4, 10], [1,'MIN','OMA'],
+    [2,'PHI','WPG'], [2,'CHI','OMA'], [2,'NYR','MIN'],
+    [3,'PHI','OMA'], [3,'WPG','MIN'], [3,'CHI','NYR'],
+    [4,'PHI','MIN'], [4,'OMA','NYR'], [4,'WPG','CHI'],
+    [5,'PHI','NYR'], [5,'MIN','CHI'], [5,'OMA','WPG'],
+    [6,'CHI','PHI'], [6,'WPG','NYR'], [6,'OMA','MIN'],
+    [7,'WPG','PHI'], [7,'OMA','CHI'], [7,'MIN','NYR'],
+    [8,'OMA','PHI'], [8,'MIN','WPG'], [8,'NYR','CHI'],
+    [9,'MIN','PHI'], [9,'NYR','OMA'], [9,'CHI','WPG'],
+    [10,'NYR','PHI'], [10,'CHI','MIN'], [10,'WPG','OMA'],
+    [11,'PHI','WPG'], [11,'CHI','OMA'], [11,'NYR','MIN'],
+    [12,'MIN','PHI'], [12,'OMA','NYR'], [12,'WPG','CHI'],
 ];
 
 // Calendar dates for each game day (YYYY-MM-DD).
@@ -52,7 +52,7 @@ const GAME_TIMES = {
         5: null, 6: null, 7: null, 8: null,
         9: null, 10: null, 11: null, 12: null,
     },
-    OMO: {
+    OMA: {
         1: '7:00 PM', 2: null, 3: null, 4: null,
         5: null, 6: null, 7: null, 8: null,
         9: null, 10: null, 11: null, 12: null,
@@ -85,7 +85,7 @@ const TEAM_NAMES = {
     PHI: 'Philadelphia Flyers',
     NYR: 'New York Rangers',
     MIN: 'Minnesota Yeti',
-    OMO: 'Omaha Oreos',
+    OMA: 'Omaha Oreos',
     WPG: 'Winnipeg Jets',
     CHI: 'Chicago Blackhawks',
 };

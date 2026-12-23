@@ -97,7 +97,7 @@ const foPlayers = [
     {
         name: 'Rougeity (@Eeuhehuaiisjsj)',
         robloxUsername: 'Eeuhehuaiisjsj',
-        team: 'fla',
+        team: 'oma',
         number: '3',
         pos: 'Center/Winger/Defenseman',
         role: 'FO',
@@ -125,7 +125,7 @@ const foPlayers = [
     {
         name: 'Logan2Tecky (@loganstewara)',
         robloxUsername: 'loganstewara',
-        team: 'ats',
+        team: 'wpg',
         number: '1',
         pos: 'G',
         tier: 'Starter',
