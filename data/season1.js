@@ -118,7 +118,7 @@ SEASONS.S1 = {
     {
       name: 'Imthe6yourthe96969',
       robloxUsername: 'easytoknow8',
-      team: 'ats',
+      team: 'wpg',
       pos: 'D',
       positions: ['D', 'G'],
       tier: 'Starter',
@@ -181,7 +181,7 @@ SEASONS.S1 = {
       name: 'Subaru',
       robloxUsername: 'ferrara2019',
       discordUsername: 'coladabesto',
-      team: 'fla',
+      team: 'oma',
       number: 4,
       pos: 'D',
       positions: ['D'],
@@ -275,7 +275,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Silicon |CRHL Goat| Avs Captain',
-      team: 'ats',
+      team: 'wpg',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -420,7 +420,7 @@ SEASONS.S1 = {
     },
     {
       name: 'DanishNoodle',
-      team: 'ats',
+      team: 'wpg',
       pos: 'TBD',
       number: 16,
       positions: [],
@@ -466,7 +466,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Alexander||OL||LB',
-      team: 'ats',
+      team: 'wpg',
       pos: 'TBD',
       positions: [],
       number: 13,
