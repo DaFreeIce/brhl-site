@@ -74,7 +74,7 @@ SEASONS.S1 = {
       name: 'ilikeroblox',
       robloxUsername: 'ilikeroblox9751246',
       discordUsername: 'justanethan_',
-      team: 'oma',
+      team: 'phi',
       pos: 'G',
       number: '1',
       positions: ['G'],
@@ -96,7 +96,7 @@ SEASONS.S1 = {
     {
       name: 'RuttyCrew',
       robloxUsername: 'RuttyCrew',
-      team: 'wpg',
+      team: 'fla',
       pos: 'F',
       number: 12,
       positions: ['F'],
@@ -107,7 +107,7 @@ SEASONS.S1 = {
     {
       name: 'DC_Pattycake1092',
       robloxUsername: 'LFC_Pattycake1092',
-      team: 'wpg',
+      team: 'chi',
       pos: 'F',
       number: 33,
       positions: ['F', 'D'],
@@ -118,7 +118,7 @@ SEASONS.S1 = {
     {
       name: 'Imthe6yourthe96969',
       robloxUsername: 'easytoknow8',
-      team: 'min',
+      team: 'ats',
       pos: 'D',
       positions: ['D', 'G'],
       tier: 'Starter',
@@ -139,7 +139,7 @@ SEASONS.S1 = {
       name: 'Icyy',
       robloxUsername: 'jxstkay1z',
       discordUsername: 'Deadsweaty',
-      team: 'min',
+      team: 'chi',
       pos: 'F',
       positions: ['F'],
       tier: 'Starter',
@@ -169,7 +169,7 @@ SEASONS.S1 = {
     {
       name: 'TrojanVirus',
       robloxUsername: 'LVPhantom16',
-      team: 'nyr',
+      team: 'phi',
       pos: 'F',
       number: 53,
       positions: ['F'],
@@ -181,7 +181,7 @@ SEASONS.S1 = {
       name: 'Subaru',
       robloxUsername: 'ferrara2019',
       discordUsername: 'coladabesto',
-      team: 'phi',
+      team: 'fla',
       number: 4,
       pos: 'D',
       positions: ['D'],
@@ -213,7 +213,7 @@ SEASONS.S1 = {
     {
       name: 'Log4j',
       robloxUsername: 'Gotti_OTG',
-      team: 'oma',
+      team: 'nyr',
       pos: 'F',
       number: 69,
       positions: ['F'],
@@ -225,7 +225,7 @@ SEASONS.S1 = {
       name: 'snowy',
       robloxUsername: 'fartpoopy5315',
       discordUsername: 'crepusculent',
-      team: 'phi',
+      team: null,
       pos: 'D',
       number: 27,
       positions: ['D', 'G'],
@@ -247,7 +247,7 @@ SEASONS.S1 = {
     {
       name: 'ice',
       robloxUsername: 'calraleighfan29',
-      team: 'min',
+      team: 'phi',
       pos: 'G',
       positions: ['G'],
       tier: 'Starter',
@@ -275,7 +275,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Silicon |CRHL Goat| Avs Captain',
-      team: 'chi',
+      team: 'ats',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -321,7 +321,7 @@ SEASONS.S1 = {
     },
     {
       name: 'realm ✪',
-      team: 'oma',
+      team: 'min',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -330,7 +330,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Qc_roussel',
-      team: null,
+      team: 'nyr',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -339,7 +339,7 @@ SEASONS.S1 = {
     },
     {
       name: 'not_SAGE',
-      team: 'wpg',
+      team: 'min',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -366,7 +366,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Lanny',
-      team: 'chi',
+      team: null,
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -375,7 +375,7 @@ SEASONS.S1 = {
     },
     {
       name: 'jb_car',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -393,7 +393,7 @@ SEASONS.S1 = {
     },
     {
       name: 'frankie',
-      team: 'oma',
+      team: 'nyr',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -420,7 +420,7 @@ SEASONS.S1 = {
     },
     {
       name: 'DanishNoodle',
-      team: 'nyr',
+      team: 'ats',
       pos: 'TBD',
       number: 16,
       positions: [],
@@ -457,7 +457,7 @@ SEASONS.S1 = {
     },
     {
       name: 'alexv123',
-      team: 'chi',
+      team: null,
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -466,7 +466,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Alexander||OL||LB',
-      team: 'min',
+      team: 'ats',
       pos: 'TBD',
       positions: [],
       number: 13,
@@ -478,7 +478,7 @@ SEASONS.S1 = {
       name: '[£0¥∆£]',
       robloxUsername: 'xmoneyspreadx',
       discordUsername: 'xmoneyspreadx_57273',
-      team: 'phi',
+      team: null,
       pos: 'TBD',
       number: 11,
       positions: [],
@@ -488,7 +488,7 @@ SEASONS.S1 = {
     },
     {
       name: 'wisermatt',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -525,7 +525,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Rugor',
-      team: null,
+      team: 'chi',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -534,7 +534,7 @@ SEASONS.S1 = {
     },
     {
       name: 'iuzisn',
-      team: 'wpg',
+      team: 'min',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
