@@ -63,7 +63,8 @@ function buildTrade(season, { sides }) {
 
             const pickSeason = `S${match[1]}`;
             const round = Number(match[2]);
-            const original = (match[3] || from).toLowerCase();
+            const typed = (match[3] || '').toLowerCase();
+            const original = typed ? (season.teams.find(t => t.id === typed || t.abbr.toLowerCase() === typed)?.id || typed) : from;
 
             if (!teamName(original)) throw `Unknown team in "${text}".`;
 

@@ -990,7 +990,7 @@ const pages = {
           <span>
             ${E(teamName(owner))}
             ${owner !== originalTeam
-              ? `<small class="draft-via">via ${originalTeam.toUpperCase()}</small>`
+              ? `<small class="draft-via">via ${team(originalTeam).abbr}</small>`
               : ''}
           </span>
         </div>

@@ -496,7 +496,7 @@ pages.game = () => {
 
 
 pages.draft = () => {
-  const lotteryOrder = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
+  const lotteryOrder = ['wpg', 'chi', 'phi', 'nyr', 'oma', 'min'];
 
   const draftedPlayers = [
     'RuttyCrew',
@@ -565,7 +565,7 @@ pages.draft = () => {
       <span class="draft-owner">
         ${teamPick(owner)}
         ${traded
-          ? `<small class="draft-via">via (${originalTeam.toUpperCase()})</small>`
+          ? `<small class="draft-via">via (${team(originalTeam).abbr})</small>`
           : ''}
       </span>
     `;

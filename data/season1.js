@@ -31,18 +31,18 @@ SEASONS.S1 = {
       logo: 'images/yeti.png',
     },
     {
-      id: 'fla',
-      name: 'Florida Panthers',
-      abbr: 'FLA',
+      id: 'oma',
+      name: 'Omaha Oreos',
+      abbr: 'OMA',
       color: '#c8102e',
-      logo: 'images/panthers.png',
+      logo: 'images/oreos.png',
     },
     {
-      id: 'ats',
-      name: 'Alberta Storm',
-      abbr: 'ATS',
+      id: 'wpg',
+      name: 'Winnipeg Jets',
+      abbr: 'WPG',
       color: '#1b75bb',
-      logo: 'images/alberta.png',
+      logo: 'images/jets.png',
     },
     {
       id: 'chi',
@@ -74,7 +74,7 @@ SEASONS.S1 = {
       name: 'ilikeroblox',
       robloxUsername: 'ilikeroblox9751246',
       discordUsername: 'justanethan_',
-      team: 'fla',
+      team: 'oma',
       pos: 'G',
       number: '1',
       positions: ['G'],
@@ -96,7 +96,7 @@ SEASONS.S1 = {
     {
       name: 'RuttyCrew',
       robloxUsername: 'RuttyCrew',
-      team: 'ats',
+      team: 'wpg',
       pos: 'F',
       number: 12,
       positions: ['F'],
@@ -107,7 +107,7 @@ SEASONS.S1 = {
     {
       name: 'DC_Pattycake1092',
       robloxUsername: 'LFC_Pattycake1092',
-      team: 'ats',
+      team: 'wpg',
       pos: 'F',
       number: 33,
       positions: ['F', 'D'],
@@ -149,7 +149,7 @@ SEASONS.S1 = {
     {
       name: 'felyxthegoat',
       robloxUsername: 'felyxthegoat',
-      team: 'ats',
+      team: 'wpg',
       pos: 'F',
       positions: ['F'],
       tier: 'Starter',
@@ -192,7 +192,7 @@ SEASONS.S1 = {
     {
       name: 'Ember',
       robloxUsername: 'Emberfox1203',
-      team: 'fla',
+      team: 'oma',
       pos: 'F',
       positions: ['F', 'D'],
       tier: 'Starter',
@@ -213,7 +213,7 @@ SEASONS.S1 = {
     {
       name: 'Log4j',
       robloxUsername: 'Gotti_OTG',
-      team: 'fla',
+      team: 'oma',
       pos: 'F',
       number: 69,
       positions: ['F'],
@@ -321,7 +321,7 @@ SEASONS.S1 = {
     },
     {
       name: 'realm ✪',
-      team: 'fla',
+      team: 'oma',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -339,7 +339,7 @@ SEASONS.S1 = {
     },
     {
       name: 'not_SAGE',
-      team: 'ats',
+      team: 'wpg',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -393,7 +393,7 @@ SEASONS.S1 = {
     },
     {
       name: 'frankie',
-      team: 'fla',
+      team: 'oma',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -534,7 +534,7 @@ SEASONS.S1 = {
     },
     {
       name: 'iuzisn',
-      team: 'ats',
+      team: 'wpg',
       pos: 'TBD',
       positions: [],
       tier: 'Starter',
@@ -645,9 +645,9 @@ SEASONS.S1 = {
       type: 'Owner Signing',
       playerUsername: 'Eeuhehuaiisjsj',
       playerName: 'Rougeity (@Eeuhehuaiisjsj)',
-      details: 'Rougeity becomes the owner of the Florida Panthers.',
+      details: 'Rougeity becomes the owner of the Omaha Oreos.',
       fromTeam: null,
-      toTeam: 'fla',
+      toTeam: 'oma',
       season: 'S1'
     },
     {
@@ -675,9 +675,9 @@ SEASONS.S1 = {
       type: 'Owner Signing',
       playerUsername: 'loganstewara',
       playerName: 'Logan2Tecky (@loganstewara)',
-      details: 'Logan2Tecky becomes the owner of the Alberta Storm.',
+      details: 'Logan2Tecky becomes the owner of the Winnipeg Jets.',
       fromTeam: null,
-      toTeam: 'ats',
+      toTeam: 'wpg',
       season: 'S1'
     },
     {
@@ -685,9 +685,9 @@ SEASONS.S1 = {
       type: 'Owner Signing',
       playerUsername: 'Silicon |CRHL Goat| Avs Captain',
       playerName: 'Silicon |CRHL Goat| Avs Captain',
-      details: 'Silicon becomes the owner of the Alberta Storm.',
+      details: 'Silicon becomes the owner of the Winnipeg Jets.',
       fromTeam: null,
-      toTeam: 'ats',
+      toTeam: 'wpg',
       season: 'S1'
     },
     {

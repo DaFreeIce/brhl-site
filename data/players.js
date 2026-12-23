@@ -93,7 +93,7 @@ const foPlayers = [
             },
     },
 
-    // ----- Florida Panthers -----
+    // ----- Omaha Oreos -----
     {
         name: 'Rougeity (@Eeuhehuaiisjsj)',
         robloxUsername: 'Eeuhehuaiisjsj',
@@ -186,9 +186,9 @@ const foPlayers = [
         },
     },
 
-    // ----- Alberta Storm owner -----
+    // ----- Winnipeg Jets owner -----
     // Team is Chicago here because that is where Silicon is until the trade to
-    // Alberta is recorded with /transaction trade.
+    // Winnipeg is recorded with /transaction trade.
     {
         name: 'Silicon |CRHL Goat| Avs Captain',
         team: 'chi',
