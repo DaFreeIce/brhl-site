@@ -12,6 +12,29 @@ const STATS = ['g', 'a', 'sog', 'hits', 'pim', 'plusMinus', 'ppg', 'minutes', 's
 
 const fail = message => { throw { message }; };
 
+// The extras shown on the game page. Anything odd is dropped.
+const text = (v, max) => String(v ?? '').slice(0, max);
+const whole = v => Math.max(0, Math.min(999, Math.round(Number(v) || 0)));
+
+function cleanDetails(raw) {
+    const d = raw && typeof raw === 'object' ? raw : {};
+    const out = {};
+
+    if (Array.isArray(d.periods)) {
+        out.periods = d.periods.slice(0, 8).map(p => ({ label: text(p?.label, 6), away: whole(p?.away), home: whole(p?.home) }));
+    }
+    if (d.shots && typeof d.shots === 'object') out.shots = { home: whole(d.shots.home), away: whole(d.shots.away) };
+    if (Array.isArray(d.goals)) {
+        out.goals = d.goals.slice(0, 80).map(g => ({
+            period: text(g?.period, 6), time: text(g?.time, 8), team: text(g?.team, 20), scorer: text(g?.scorer, 40),
+            assists: (Array.isArray(g?.assists) ? g.assists : []).slice(0, 2).map(a => text(a, 40))
+        }));
+    }
+    if (Array.isArray(d.stars)) out.stars = d.stars.slice(0, 3).map(s => text(s, 80));
+
+    return out;
+}
+
 // Checks what the page sent and returns the row to store
 function buildRow(season, body, who) {
     const games = [...season.games, ...(season.playoffGames || [])];
@@ -60,7 +83,7 @@ function buildRow(season, body, who) {
         away_score: away,
         ending,
         lines: finished,
-        details: ending === 'FF' ? {} : { shots: GameResults.shotsOf(finished) },
+        details: ending === 'FF' ? {} : { shots: GameResults.shotsOf(finished), ...cleanDetails(body.details) },
         submitted_by: who
     };
 }

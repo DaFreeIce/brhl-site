@@ -78,11 +78,13 @@ const startEntry = (g) => {
     awayScore: saved ? saved.away_score : '',
     ending: saved ? saved.ending : 'REG',
     lines: saved ? saved.lines.map((l) => ({ ...l })) : [],
+    details: saved ? saved.details : null,
     addMissing: true,
     saveNow: false,
     messages: [],
     editing: Boolean(saved),
     showHelp: false,
+    images: [],
     busy: false
   };
 };
@@ -248,6 +250,19 @@ const entryHtml = (g) => {
         Everything else is optional, and anything you leave empty just isn’t counted.</p>
 
       <details class="re-json" open>
+        <summary>Fill in from screenshots</summary>
+        <p class="re-note">Upload one or more screenshots of the end-of-game screen, or paste them with Ctrl+V.
+          The names and numbers are read from the pictures. Always check them before saving.</p>
+        <p><input type="file" id="re-images" accept="image/*" multiple ${entry.busy ? 'disabled' : ''}></p>
+        ${entry.images.length ? `
+          <ul class="re-images">${entry.images.map((f, i) => `
+            <li>${E(f.name || 'Pasted image')} <button type="button" class="re-x" data-re="unimage-${i}" aria-label="Remove">&times;</button></li>`).join('')}
+          </ul>` : ''}
+        <p><button type="button" class="re-primary" data-re="read" ${entry.busy || !entry.images.length ? 'disabled' : ''}>
+          Read the screenshots</button></p>
+      </details>
+
+      <details class="re-json" open>
         <summary>Fill in from the game’s export (JSON)</summary>
         <textarea id="re-json" rows="6" placeholder="Paste the export from the game here, starting with {"></textarea>
         <p><label>Or choose a file: <input type="file" id="re-file" accept=".json,application/json,text/plain"></label></p>
@@ -261,7 +276,9 @@ const entryHtml = (g) => {
         </p>
         ${entry.showHelp ? `
           <pre class="re-example">${E(EXPORT_EXAMPLE)}</pre>
-          <p class="re-note">Names can be Roblox usernames or the names shown on the site. Teams can be
+          <p class="re-note">The game’s own export works as it is: paste the whole thing. Along with the stats it fills in
+          the goals by period, scoring summary and three stars for the game page.</p>
+        <p class="re-note">Other layouts work too. Names can be Roblox usernames or the names shown on the site. Teams can be
           listed as <code>home</code> and <code>away</code>, or as a <code>teams</code> list. Stat names like
           <code>goals</code>/<code>g</code>, <code>assists</code>/<code>a</code>, <code>saves</code>/<code>sv</code> and
           <code>shotsAgainst</code>/<code>sa</code> are all understood. A goalie’s win, loss and shutout are worked out
@@ -352,6 +369,7 @@ const fillFromExport = (text) => {
     entry.awayScore = parsed.awayScore;
     entry.ending = parsed.ending;
     entry.lines = parsed.lines;
+    entry.details = parsed.details || null;
     entry.messages = parsed.warnings.map((w) => ({ type: 'warn', text: w }));
     entry.messages.unshift({
       type: 'ok',
@@ -366,6 +384,67 @@ const fillFromExport = (text) => {
 
     return false;
   }
+};
+
+// Shrinks a screenshot so a few of them fit in one request
+const prepareImage = async (file) => {
+  const original = () => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ mediaType: file.type || 'image/png', data: String(reader.result).split(',')[1] });
+    reader.onerror = () => reject(new Error('Could not read that image.'));
+    reader.readAsDataURL(file);
+  });
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    return { mediaType: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.88).split(',')[1] };
+  } catch {
+    return original();
+  }
+};
+
+const readScreenshots = async () => {
+  const g = entryGame();
+  entry.busy = true;
+  say('info', 'Reading the screenshots. This can take up to a minute...');
+  redraw();
+
+  try {
+    const images = await Promise.all(entry.images.map(prepareImage));
+
+    if (images.reduce((n, i) => n + i.data.length, 0) > 4_200_000) {
+      throw new Error('Those screenshots are too big together. Try fewer, or crop them to the stats.');
+    }
+
+    const res = await fetch('/api/read-results-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ gameId: g.id, images })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) throw new Error(data.error || `The website returned status ${res.status}.`);
+
+    if (fillFromExport(data.export)) {
+      entry.messages = [
+        { type: 'warn', text: 'Read from screenshots, so double-check every name and number before saving.' },
+        ...entry.messages.slice(1),
+        ...(data.notes || []).map((text) => ({ type: 'warn', text }))
+      ];
+      entry.images = [];
+    }
+  } catch (error) {
+    say('error', error.message);
+  }
+
+  entry.busy = false;
+  redraw();
 };
 
 const saveEntry = async () => {
@@ -387,6 +466,7 @@ const saveEntry = async () => {
         homeScore: +entry.homeScore,
         awayScore: +entry.awayScore,
         ending: entry.ending,
+        details: entry.details,
         lines: entry.lines.filter((l) => l.name.trim()).map((l) => ({ ...l, create: entry.addMissing }))
       })
     });
@@ -440,6 +520,11 @@ document.addEventListener('click', (e) => {
 
     if (ok && entry.saveNow) saveEntry();
     else redraw();
+  } else if (action === 'read') {
+    readScreenshots();
+  } else if (action.startsWith('unimage-')) {
+    entry.images.splice(+action.slice(8), 1);
+    redraw();
   } else if (action === 'save') {
     saveEntry();
   } else if (action === 'delete') {
@@ -499,7 +584,27 @@ document.addEventListener('change', (e) => {
     document.querySelectorAll('[data-re-match]').forEach((el) => {
       el.innerHTML = matchBadge(entry.lines[+el.dataset.reMatch].name);
     });
+  } else if (e.target.id === 're-images') {
+    entry.images.push(...[...e.target.files].filter((f) => f.type.startsWith('image/')));
+    entry.images = entry.images.slice(0, 5);
+    redraw();
   } else if (e.target.id === 're-file' && e.target.files[0]) {
     e.target.files[0].text().then((text) => { $('#re-json').value = text; });
   }
+});
+
+// Paste screenshots straight into the page
+document.addEventListener('paste', (e) => {
+  if (!entry || !$('#re-images') || entry.busy) return;
+
+  const pasted = [...(e.clipboardData?.items || [])]
+    .filter((item) => item.type.startsWith('image/'))
+    .map((item) => item.getAsFile())
+    .filter(Boolean);
+
+  if (!pasted.length) return;
+
+  e.preventDefault();
+  entry.images = [...entry.images, ...pasted].slice(0, 5);
+  redraw();
 });

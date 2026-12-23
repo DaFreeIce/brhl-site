@@ -3295,3 +3295,5 @@ a[data-player-profile]:hover {
 .re-skip, .re-warn { color: #b25e09; }
 .re-error { color: var(--red); }
 .re-example { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow-x: auto; font-size: 13px; }
+.re-images { padding-left: 18px; }
+.re-images li { margin: 4px 0; }

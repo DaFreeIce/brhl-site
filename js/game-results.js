@@ -116,11 +116,107 @@
 
     const teamWords = t => [t.id, t.abbr, t.name].filter(Boolean).map(flat);
 
+    // ----- The hockey game's own export ({ game: {...}, meta: {...} }) -----
+
+    const POSITIONS = { c: 'C', w: 'LW/RW', d: 'D', fwd: 'F', def: 'D', gk: 'G', g: 'G' };
+    const star = (s, label) => {
+        if (!s) return null;
+        const line = s.shotsAgainst ? `${s.saves} saves` : `${num(s.goals)} G, ${num(s.assists)} A`;
+        return `${s.username} (${line})`;
+    };
+
+    function parseNative(game, ctx) {
+        const warnings = [];
+        const exp = {
+            home: { id: game.homeTeamId, abbr: game.homeAbbrev || game.homeTeam?.abbrev, name: game.homeName || game.homeTeam?.name },
+            away: { id: game.awayTeamId, abbr: game.awayAbbrev || game.awayTeam?.abbrev, name: game.awayName || game.awayTeam?.name }
+        };
+        const is = (e, t) => t && [t.name, t.abbr, t.id].filter(Boolean).map(flat)
+            .some(w => w && (w === flat(e.name) || w === flat(e.abbr)));
+
+        // The export's home team might be this game's away team
+        const swapped = is(exp.home, ctx.away) && !is(exp.home, ctx.home);
+        const site = side => (swapped ? (side === 'home' ? 'away' : 'home') : side);
+
+        if (!is(exp.home, swapped ? ctx.away : ctx.home) || !is(exp.away, swapped ? ctx.home : ctx.away)) {
+            warnings.push(`The export is for ${exp.away.name} at ${exp.home.name}, which doesn’t match this game. Make sure it’s the right one.`);
+        } else if (swapped) {
+            warnings.push('The export lists the teams the other way round, so I swapped them.');
+        }
+
+        const sideOfLine = raw => {
+            if (raw.teamId && raw.teamId === exp.home.id) return site('home');
+            if (raw.teamId && raw.teamId === exp.away.id) return site('away');
+            const t = flat(raw.teamAbbrev || raw.team);
+            return t && (t === flat(exp.home.abbr) || t === flat(exp.home.name)) ? site('home') : site('away');
+        };
+
+        const lines = [];
+        const addLine = (raw, role) => {
+            const line = toLine({ ...raw, position: raw.detailedPosition || raw.position }, sideOfLine(raw), role, warnings);
+            if (!line) return;
+            line.pos = POSITIONS[flat(line.pos)] || line.pos;
+            lines.push(line);
+        };
+
+        const skaters = ['forwards', 'defense', 'defensemen', 'skaters'].flatMap(k => Array.isArray(game[k]) ? game[k] : []);
+        const goalies = Array.isArray(game.goalies) ? game.goalies : [];
+
+        if (skaters.length || goalies.length) {
+            skaters.forEach(s => addLine(s, 'skater'));
+            goalies.forEach(g => addLine(g, 'goalie'));
+        } else {
+            (game.playerStats || []).forEach(p => addLine({ ...p, username: p.name }, /^g/i.test(p.position) ? 'goalie' : 'skater'));
+        }
+
+        if (!lines.length) warnings.push('I didn’t find any player stats in that export, only the score.');
+
+        const score = { home: num(game.score?.home ?? game.teams?.home?.finalScore), away: num(game.score?.away ?? game.teams?.away?.finalScore) };
+        const ending = /forfeit/i.test(game.how || '') ? 'FF'
+            : game.shootout || game.ended === 'SO' ? 'SO' : game.ot || game.ended === 'OT' ? 'OT' : 'REG';
+
+        // Extras for the game page
+        const siteTeam = side => ctx[site(side)];
+        const teamStat = (side, key) => game.teams?.[side]?.[key];
+        const periods = [];
+        const perHome = game.teams?.home?.goalsPerPeriod || {};
+        const perAway = game.teams?.away?.goalsPerPeriod || {};
+
+        for (const key of Object.keys(perHome)) {
+            if (key === 'OT' && ending === 'REG') continue;
+            const side = s => (site(s) === 'home' ? 'home' : 'away');
+            periods.push({
+                label: key.replace(/\D/g, '') || key,
+                [side('away')]: num(perAway[key]),
+                [side('home')]: num(perHome[key])
+            });
+        }
+
+        const stars = ['first', 'second', 'third'].map(k => star(game.threeStars?.[k])).filter(Boolean);
+        const goals = (game.goals || []).map(g => ({
+            period: g.periodLabel || String(g.period),
+            time: g.time,
+            team: siteTeam(g.side || 'home')?.id,
+            scorer: g.scorer,
+            assists: [g.firstAssist, g.secondAssist].filter(Boolean)
+        }));
+
+        const details = { periods, goals, stars };
+        const shotsHome = teamStat('home', 'shots');
+        const shotsAway = teamStat('away', 'shots');
+        if (shotsHome !== undefined && shotsAway !== undefined) {
+            details.shots = { [site('home')]: num(shotsHome), [site('away')]: num(shotsAway) };
+        }
+
+        return { homeScore: score[swapped ? 'away' : 'home'], awayScore: score[swapped ? 'home' : 'away'], ending, lines, details, warnings };
+    }
+
     // ctx: { home: team, away: team }.  Returns the form's starting values.
     function parseExport(input, ctx) {
         const warnings = [];
         const data = typeof input === 'string' ? JSON.parse(input) : input;
         if (!data || typeof data !== 'object') throw new Error('That is not a game export.');
+        if (data.game && typeof data.game === 'object' && (data.game.homeTeamId || data.game.homeTeam)) return parseNative(data.game, ctx);
 
         const isBlock = v => v && typeof v === 'object' && !Array.isArray(v);
         let blocks = {};

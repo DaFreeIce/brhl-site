@@ -1,5 +1,8 @@
 {
   "functions": {
-    "api/*.js": { "includeFiles": "data/**" }
+    "api/*.js": {
+      "includeFiles": "data/**",
+      "maxDuration": 60
+    }
   }
 }
