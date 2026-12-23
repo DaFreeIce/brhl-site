@@ -277,14 +277,37 @@ module.exports = async function handler(req, res) {
             throw new Error('Season 1 could not be loaded.');
         }
 
+        const teamAliases = {
+            fla: 'oma',
+            ats: 'wpg'
+        };
+
+        const normalizeTeam = team =>
+            teamAliases[team] || team;
+
         let rows = await store.list('S1');
 
-        rows = rows.map(row => ({
-            ...row,
-            moves: typeof row.moves === 'string'
+        rows = rows.map(row => {
+            const moves = typeof row.moves === 'string'
                 ? JSON.parse(row.moves)
-                : row.moves
-        }));
+                : row.moves;
+
+            return {
+                ...row,
+                moves: moves.map(move => ({
+                    ...move,
+                    fromTeam: normalizeTeam(move.fromTeam),
+                    toTeam: normalizeTeam(move.toTeam),
+                    pick: move.pick
+                        ? {
+                            ...move.pick,
+                            from: normalizeTeam(move.pick.from),
+                            to: normalizeTeam(move.pick.to)
+                        }
+                        : move.pick
+                }))
+            };
+        });
 
         applyTransactions(season, rows);
 
