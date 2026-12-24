@@ -968,7 +968,7 @@ const pages = {
 
   // ----- Draft -----
   draft() {
-    const order = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
+    const order = ['wpg', 'chi', 'phi', 'nyr', 'oma', 'min'];
 
     const teamName = (id) =>
       D.teams.find((t) => t.id === id)?.name || id.toUpperCase();

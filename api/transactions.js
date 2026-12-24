@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { loadSeasons } = require('../lib/league-data');
 const store = require('../lib/transaction-store');
 const { applyTransactions, findPlayer } = require('../js/live-transactions');
+const { fix } = require('../lib/team-ids');
 
 const TYPES = { sign: 'Signing', release: 'Release', trade: 'Trade', retire: 'Retirement' };
 
@@ -64,7 +65,7 @@ function buildTrade(season, { sides }) {
             const pickSeason = `S${match[1]}`;
             const round = Number(match[2]);
             const typed = (match[3] || '').toLowerCase();
-            const original = typed ? (season.teams.find(t => t.id === typed || t.abbr.toLowerCase() === typed)?.id || typed) : from;
+            const original = typed ? (season.teams.find(t => t.id === fix(typed) || t.abbr.toLowerCase() === typed)?.id || typed) : from;
 
             if (!teamName(original)) throw `Unknown team in "${text}".`;
 
@@ -173,7 +174,9 @@ module.exports = async (req, res) => {
         const season = loadSeasons().S1;
         applyTransactions(season, rows);
 
-        const body = req.body || {};
+        const body = { ...(req.body || {}) };
+        if (body.team) body.team = fix(body.team);
+        if (Array.isArray(body.sides)) body.sides = body.sides.map(s => ({ ...s, team: fix(s?.team) }));
         let moves;
         let details = String(body.details || '').slice(0, 500);
 
