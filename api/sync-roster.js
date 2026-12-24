@@ -1,4 +1,3 @@
-
 const crypto = require('crypto');
 const vm = require('vm');
 const { loadSeasons } = require('../lib/league-data');
@@ -277,13 +276,20 @@ module.exports = async function handler(req, res) {
             throw new Error('Season 1 could not be loaded.');
         }
 
+        // Old transactions may still use a team's earlier id. Only translate an id
+        // the season no longer has, so ids that exist are never changed.
         const teamAliases = {
             fla: 'oma',
             ats: 'wpg'
         };
 
-        const normalizeTeam = team =>
-            teamAliases[team] || team;
+        const knownTeams = new Set(season.teams.map(team => team.id));
+
+        const normalizeTeam = team => {
+            if (!team || knownTeams.has(team)) return team;
+
+            return knownTeams.has(teamAliases[team]) ? teamAliases[team] : team;
+        };
 
         let rows = await store.list('S1');
 
