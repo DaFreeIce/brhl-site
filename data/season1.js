@@ -466,7 +466,7 @@ SEASONS.S1 = {
     },
     {
       name: 'Alexander||OL||LB',
-      team: 'wpg',
+      team: null,
       pos: 'TBD',
       positions: [],
       number: 13,
