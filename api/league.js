@@ -1,8 +1,9 @@
 const { loadSeasons } = require('../lib/league-data');
 const store = require('../lib/transaction-store');
 const resultStore = require('../lib/result-store');
+const profileStore = require('../lib/profile-store');
 const { applyResults } = require('../js/game-results');
-const { applyTransactions } = require('../js/live-transactions');
+const { applyTransactions, applyProfiles } = require('../js/live-transactions');
 
 module.exports = async (req, res) => {
     try {
@@ -18,6 +19,11 @@ module.exports = async (req, res) => {
         // Scores and standings still load if the database is unreachable
         try {
             applyTransactions(data, await store.list(season));
+            try {
+                applyProfiles(data, await profileStore.list());
+            } catch (error) {
+                console.error('Profiles unavailable:', error.message);
+            }
             applyResults(data, await resultStore.list(season));
         } catch (error) {
             console.error('Live transactions unavailable:', error.message);

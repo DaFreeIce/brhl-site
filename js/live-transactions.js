@@ -81,8 +81,19 @@
         }
     }
 
+    // Roblox and Discord names saved by the bot
+    function applyProfiles(season, rows) {
+        for (const row of rows) {
+            const player = findPlayer(season, row.player_key);
+            if (!player) continue;
+
+            if (row.discord_username) player.discordUsername = row.discord_username;
+            if (row.roblox_username && !player.robloxUsername) player.robloxUsername = row.roblox_username;
+        }
+    }
+
     if (typeof module !== 'undefined') {
-        module.exports = { applyTransactions, findPlayer };
+        module.exports = { applyTransactions, applyProfiles, findPlayer };
         return;
     }
 
@@ -91,8 +102,9 @@
         .catch(error => { console.warn(`${url} unavailable:`, error.message); return null; });
 
     // Moves first, then games, so a traded player's games count for their new team
-    Promise.all([get('/api/transactions'), get('/api/results')]).then(([moves, games]) => {
+    Promise.all([get('/api/transactions'), get('/api/results'), get('/api/profiles')]).then(([moves, games, names]) => {
         if (moves) applyTransactions(SEASONS.S1, moves.transactions);
+        if (names) applyProfiles(SEASONS.S1, names.profiles);
 
         window.RESULT_ROWS = games ? games.results : [];
         if (window.GameResults) GameResults.applyResults(SEASONS.S1, window.RESULT_ROWS);

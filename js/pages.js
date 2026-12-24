@@ -17,12 +17,15 @@ const list = (items, draw) =>
 
 const OVR_DEFAULT = 70;
 const ovrOf = (p) => +p.ovr || OVR_DEFAULT;
+const robloxProfileUrl = (name) => `https://www.roblox.com/search/users?keyword=${encodeURIComponent(name)}`;
 
 const playerRows = (players) =>
   table(
-    ['Player', 'Team', 'Position', 'GP'],
+    ['Player', 'Roblox', 'Discord', 'Team', 'Position', 'GP'],
     players.map((p) => [
       playerLink(p),
+      p.robloxUsername ? `<a href="${E(robloxProfileUrl(p.robloxUsername))}" target="_blank" rel="noopener">${E(p.robloxUsername)}</a>` : '-',
+      E(p.discordUsername || '-'),
       tn(p.team, 'abbr'),
       E(p.pos),
       +p.gp || 0
@@ -47,7 +50,8 @@ function found() {
 
   const matchesPlayer = (x) =>
     x.name.toLowerCase().includes(q) ||
-    (x.robloxUsername || '').toLowerCase().includes(q);
+    (x.robloxUsername || '').toLowerCase().includes(q) ||
+    (x.discordUsername || '').toLowerCase().includes(q);
   const matchesTeam = (x) => x.name.toLowerCase().includes(q);
   const players = playerRows(D.players.filter((x) => !x.alias && matchesPlayer(x)));
   const teams = list(D.teams.filter(matchesTeam), (t) => `<p>${tn(t.id)}</p>`);
@@ -828,7 +832,8 @@ const pages = {
       const correctTeam = statsTeamFilter === 'all' || p.team === statsTeamFilter;
       const correctSearch = !search ||
         p.name.toLowerCase().includes(search) ||
-        (p.robloxUsername || '').toLowerCase().includes(search);
+        (p.robloxUsername || '').toLowerCase().includes(search) ||
+        (p.discordUsername || '').toLowerCase().includes(search);
       const hasPlayoffs = !playoffMode || (+statsFor(p, 'playoffs').gp || 0) > 0;
 
       return correctType && correctTeam && correctSearch && hasPlayoffs;
@@ -963,7 +968,7 @@ const pages = {
 
   // ----- Draft -----
   draft() {
-    const order = ['wpg', 'chi', 'phi', 'nyr', 'oma', 'min'];
+    const order = ['ats', 'chi', 'phi', 'nyr', 'fla', 'min'];
 
     const teamName = (id) =>
       D.teams.find((t) => t.id === id)?.name || id.toUpperCase();
@@ -1442,7 +1447,12 @@ const pages = {
             <div class="player-profile-info">
               <span class="player-profile-team">${E(t.name)}</span>
               <h2>${E(p.name)}</h2>
-              <p>@${E(p.robloxUsername || 'Unknown')}</p>
+              <p class="player-profile-handles">
+                <span>Roblox: ${p.robloxUsername
+                  ? `<a href="${E(robloxProfileUrl(p.robloxUsername))}" target="_blank" rel="noopener">@${E(p.robloxUsername)}</a>`
+                  : 'Unknown'}</span>
+                <span>Discord: ${E(p.discordUsername || 'Unknown')}</span>
+              </p>
 
               <div class="player-profile-tags">
                 <span>${E(p.pos)}</span>
